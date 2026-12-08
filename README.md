@@ -7,3 +7,5 @@ Funciona sin conexión y se puede instalar en el móvil:
 - **iPhone (Safari):** Compartir > «Añadir a pantalla de inicio».
 
 Los datos se guardan solo en el móvil de cada persona.
+
+Enlace de la app: https://georgea29.github.io/stats-voley/
