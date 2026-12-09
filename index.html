@@ -376,15 +376,27 @@ function curMatchObj(){ return state.matches.find(function(m){return m.id===stat
 function player(id){ return state.players.find(function(p){return p.id===id;})||null; }
 function fmtDate(iso){ if(!iso) return ''; var p=iso.split('-'); return p.length===3?p[2]+'/'+p[1]:iso; }
 function matchLabel(m){ return 'vs '+m.rival+(m.date?' · '+fmtDate(m.date):''); }
+function scopeMatch(scope){ return scope==='all' ? null : (scope==='cur' ? curMatchObj() : state.matches.find(function(x){return x.id===scope;})||null); }
+/* Sets con jugadas registradas en un partido (las jugadas antiguas no tienen set). */
+function matchSets(m){
+  var s={}; (m?m.events:[]).forEach(function(e){ if(e.set) s[e.set]=1; });
+  return Object.keys(s).map(Number).sort(function(a,b){return a-b;});
+}
+/* Set elegido en Partidos, solo si la vista es un partido que tiene ese set. */
+function activeSet(scope){
+  var n=state.ui.set, m=scopeMatch(scope);
+  return (typeof n==='number' && m && matchSets(m).indexOf(n)>=0) ? n : null;
+}
 function scopeEvents(scope){
   if(scope==='all'){ var all=[]; state.matches.forEach(function(m){ all=all.concat(m.events); }); return all; }
-  var m = scope==='cur' ? curMatchObj() : state.matches.find(function(x){return x.id===scope;});
-  return m ? m.events : [];
+  var m=scopeMatch(scope), n=activeSet(scope);
+  if(!m) return [];
+  return n ? m.events.filter(function(e){return e.set===n;}) : m.events;
 }
 function scopeName(scope){
   if(scope==='all') return 'Toda la temporada';
-  var m = scope==='cur' ? curMatchObj() : state.matches.find(function(x){return x.id===scope;});
-  return m ? matchLabel(m) : 'Sin partido';
+  var m=scopeMatch(scope), n=activeSet(scope);
+  return m ? matchLabel(m)+(n?' · Set '+n:'') : 'Sin partido';
 }
 function sortedPlayers(){ return state.players.slice().sort(function(a,b){ return (parseInt(a.num,10)||0)-(parseInt(b.num,10)||0) || a.num.localeCompare(b.num); }); }
 function ensureLineup(){
@@ -407,6 +419,11 @@ function addPoint(w,evT){
     return after.over ? 'Fin del partido: '+after.wu+'–'+after.wr+' en sets' : 'Set '+after.sets.length+' para '+(st.u>st.r?'tu equipo':'el rival')+' · '+st.u+'–'+st.r;
   }
   return '';
+}
+/* Set en juego del partido; si ya terminó, el último set jugado. */
+function curSetNo(m){
+  var st=scoreState(scoreOf(m));
+  return st.over ? Math.max(1,st.sets.length) : st.setNo;
 }
 function setsLine(m){
   if(!m.score||!m.score.log.length) return '';
@@ -440,7 +457,7 @@ function makeDemo(){
   /* pesos por jugadora: saque, recepcion, ataque, bloqueo, defensa */
   var weights=[[2,6,1,1,6],[3,4,5,3,3],[3,3,6,4,2],[2,7,1,0,7],[3,2,7,4,1],[3,3,6,2,3],[3,2,1,0,3],[3,3,3,5,3]];
   var good=[.8,.7,.65,.6,.75,.7,.8,.7];
-  function match(id,rival,date,n){
+  function match(id,rival,date,n,nsets){
     var ev=[], t=Date.now()-n*1000;
     for(var i=0;i<n;i++){
       var pi=Math.floor(rnd()*players.length), w=weights[pi], tot=w.reduce(function(a,b){return a+b;},0), r=rnd()*tot, si=0;
@@ -448,11 +465,11 @@ function makeDemo(){
       var sk=SKILLS[si], x=rnd(), g=good[pi], k;
       var ks=sk.outs.map(function(o){return o.k;}), hasPt=ks.indexOf('pt')>=0, hasNeg=ks.indexOf('neg')>=0;
       if(hasPt && x<g*(hasNeg?0.3:0.35)) k='pt'; else if(x<g) k='ok'; else if(hasNeg && x<g+(1-g)*0.6) k='neg'; else k='bad';
-      ev.push({p:players[pi].id,s:sk.id,k:k,t:t+i*1000});
+      ev.push({p:players[pi].id,s:sk.id,k:k,t:t+i*1000,set:1+Math.floor(i*nsets/n)});
     }
     return {id:id,rival:rival,date:date,events:ev};
   }
-  return {players:players,matches:[match('dm1','Club Norte','2026-11-22',170),match('dm2','Voley Sur','2026-11-29',150)]};
+  return {players:players,matches:[match('dm1','Club Norte','2026-11-22',170,4),match('dm2','Voley Sur','2026-11-29',150,3)]};
 }
 
 /* ============ VISTAS ============ */
@@ -475,7 +492,26 @@ function scopeSelect(){
     var on=(cur===m.id)||(cur==='cur'&&m.id===cm);
     opts+='<option value="'+esc(m.id)+'"'+(on?' selected':'')+'>'+esc(matchLabel(m))+(m.id===cm?' · en juego':'')+'</option>';
   });
-  return '<label class="lbl" for="scope">Elige temporada o partido</label><select id="scope" data-change="scope">'+opts+'</select>';
+  var h='<label class="lbl" for="scope">Elige temporada o partido</label><select id="scope" data-change="scope">'+opts+'</select>';
+  var m=scopeMatch(cur), sets=matchSets(m), n=activeSet(cur);
+  if(sets.length>1){
+    h+='<label class="lbl" for="setsel">Set</label><select id="setsel" data-change="set"><option value="all"'+(n?'':' selected')+'>Todos los sets</option>'
+      +sets.map(function(s){ return '<option value="'+s+'"'+(s===n?' selected':'')+'>Set '+s+'</option>'; }).join('')+'</select>';
+  }
+  return h;
+}
+/* Resumen set a set de un partido: marcador del set y cifras del equipo. */
+function setsCard(m){
+  var sets=matchSets(m); if(sets.length<2) return '';
+  var st=(m.score&&m.score.log.length)?scoreState(m.score):null;
+  return '<div class="card"><h2>Por sets</h2>'+sets.map(function(s){
+    var tl=tally(m.events.filter(function(e){return e.set===s;})), r=rate(overall(tl.team));
+    var sc=st&&st.sets[s-1]?st.sets[s-1]:(st&&!st.over&&s===st.setNo?{u:st.cu,r:st.cr,live:1}:null);
+    return '<div class="mrow"><div class="t">Set '+s+(sc?' · '+sc.u+'–'+sc.r+(sc.live?' (en juego)':''):'')
+      +'<small>'+r.total+' acciones · '+directPoints(tl.team)+' puntos directos · '+errorsOf(tl.team)+' errores</small></div>'
+      +'<b style="font-family:var(--font-display);font-size:24px;font-variant-numeric:tabular-nums;">'+(r.pct==null?'–':r.pct+'%')+'</b>'
+      +'<button type="button" class="btn small" data-act="pick-set" data-set="'+s+'">Ver</button></div>';
+  }).join('')+'</div>';
 }
 function headHTML(sub,compact){
   return '<div class="head'+(compact?' compact':'')+'"><div><h1>'+esc(state.team.name)+'</h1><div class="sub">'+sub+'</div></div>'+(state.demo?'<span class="demo-tag">Ejemplo</span>':'')+'</div>';
@@ -581,7 +617,8 @@ function renderTeam(){
   if(!ev.length){
     html+='<div class="card"><div class="empty"><b>Todavía sin datos</b>Ve a Registrar y toca el resultado de cada jugada.</div></div>';
   } else {
-    html+=heroCard(tl.team)+skillsCard(tl.team,null);
+    var sm=scopeMatch(state.ui.scope);
+    html+=heroCard(tl.team)+(sm&&!activeSet(state.ui.scope)?setsCard(sm):'')+skillsCard(tl.team,null);
     var ld=leaders(tl,sortedPlayers());
     function leaderCard(l){ return '<div class="leader"><div class="k">'+esc(l.label)+'</div><div class="v">'+esc(l.value)+'</div><div class="w">#'+esc(l.player.num)+' '+esc(l.player.name)+'</div></div>'; }
     if(ld.length) html+='<div class="card"><h2>Destacadas</h2><div class="leaders">'+ld.map(leaderCard).join('')+'</div></div>';
@@ -604,7 +641,7 @@ function renderMore(){
     +'<label class="lbl" for="mt-rival">Rival</label><input type="text" id="mt-rival" placeholder="Ej. Club Norte">'
     +'<label class="lbl" for="mt-date">Fecha</label><input type="date" id="mt-date" value="'+esc(todayISO())+'">'
     +'<button type="button" class="btn brand" data-act="new-match">Crear y empezar a registrar</button></div>'
-    +(curMatchObj()?'<div class="card"><h2>Marcador del partido en juego</h2><p class="note" style="margin-bottom:10px;">Cada ace, punto de ataque o punto de bloqueo que registras suma un punto a tu equipo. Los puntos del rival los sumas tú desde el marcador de Registrar. El set es a 25 puntos (el decisivo a 15) con 2 de ventaja.</p><label class="lbl" for="bo">Formato del partido</label><select id="bo" data-change="bo"><option value="5"'+(scoreState(curMatchObj().score).bo===5?' selected':'')+'>Al mejor de 5 sets (gana quien llega a 3)</option><option value="3"'+(scoreState(curMatchObj().score).bo===3?' selected':'')+'>Al mejor de 3 sets (gana quien llega a 2)</option></select>'+confirmBtn('scorereset','Reiniciar marcador','Sí, reiniciar','score-reset','')+'</div>':'')
+    +(curMatchObj()?'<div class="card"><h2>Marcador del partido en juego</h2><p class="note" style="margin-bottom:10px;">Cada ace, punto de ataque o punto de bloqueo que registras suma un punto a tu equipo.'+(state.autoRival!==false?' Cada error tuyo (rojo) suma un punto al rival. Los demás puntos del rival (sus aces, ataques o bloqueos) los sumas tú desde el marcador de Registrar.':' Los puntos del rival los sumas tú desde el marcador de Registrar.')+' El set es a 25 puntos (el decisivo a 15) con 2 de ventaja.</p><label class="lbl" for="bo">Formato del partido</label><select id="bo" data-change="bo"><option value="5"'+(scoreState(curMatchObj().score).bo===5?' selected':'')+'>Al mejor de 5 sets (gana quien llega a 3)</option><option value="3"'+(scoreState(curMatchObj().score).bo===3?' selected':'')+'>Al mejor de 3 sets (gana quien llega a 2)</option></select><label class="lbl" for="autorival">Tus errores (rojo) dan punto al rival</label><select id="autorival" data-change="autorival"><option value="1"'+(state.autoRival!==false?' selected':'')+'>Sí, sumarlo solo en el marcador</option><option value="0"'+(state.autoRival===false?' selected':'')+'>No, lo sumo yo a mano</option></select>'+confirmBtn('scorereset','Reiniciar marcador','Sí, reiniciar','score-reset','')+'</div>':'')
     +'<div class="card"><h2>Partidos</h2>'+(matches.length?matches.map(function(m){
       var cur=m.id===state.curMatch;
       return '<div class="mrow"><div class="t">'+esc(matchLabel(m))+'<small>'+m.events.length+' acciones'+esc(setsLine(m))+'</small></div>'
@@ -619,7 +656,7 @@ function renderMore(){
     +'</div>'
     +backupCard(false)
     +'<div class="card"><h2>Guardar estadísticas</h2><p class="note" style="margin-bottom:4px;">Guarda las estadísticas de la vista elegida en Partidos (<b>'+esc(scopeName(state.ui.scope))+'</b>) en un Excel o un texto con la fecha y la hora. Cada guardado crea un archivo nuevo.</p>'+saveStatsBlock()+'<button type="button" class="btn ghost" data-act="export">Tabla simple (CSV)</button></div>'
-    +'<div class="card"><h2>Cómo se calcula</h2><p class="note"><b style="color:var(--ink)">Acierto %</b> = (puntos + jugadas acertadas) ÷ jugadas totales.<br><b style="color:var(--ink)">Puntos directos</b> = aces + puntos de ataque + puntos de bloqueo.<br><b style="color:var(--ink)">Errores</b> = todas las jugadas falladas de cualquier fundamento.<br>En recepción, la doble positiva (++, verde) y la positiva (+, azul) cuentan como acertadas; en defensa, la positiva (+, azul). La negativa (naranja) cuenta como jugada no acertada pero no como error; el fallo, la doble negativa o el error (rojo) cuentan como error. En el saque, el negativo (naranja) tampoco es error.<br><b style="color:var(--ink)">Marcador</b>: los aces, puntos de ataque y puntos de bloqueo suman solos un punto a tu equipo.</p></div>'
+    +'<div class="card"><h2>Cómo se calcula</h2><p class="note"><b style="color:var(--ink)">Acierto %</b> = (puntos + jugadas acertadas) ÷ jugadas totales.<br><b style="color:var(--ink)">Puntos directos</b> = aces + puntos de ataque + puntos de bloqueo.<br><b style="color:var(--ink)">Errores</b> = todas las jugadas falladas de cualquier fundamento.<br>En recepción, la doble positiva (++, verde) y la positiva (+, azul) cuentan como acertadas; en defensa, la positiva (+, azul). La negativa (naranja) cuenta como jugada no acertada pero no como error; el fallo, la doble negativa o el error (rojo) cuentan como error. En el saque, el negativo (naranja) tampoco es error.<br><b style="color:var(--ink)">Marcador</b>: los aces, puntos de ataque y puntos de bloqueo suman solos un punto a tu equipo; tus errores (rojo) suman solos un punto al rival, salvo que lo desactives.<br><b style="color:var(--ink)">Sets</b>: cada jugada se guarda con el set del marcador en ese momento. Si llevas el marcador, en Partidos puedes ver las estadísticas set a set.</p></div>'
     +'<div class="card"><h2>Empezar de cero</h2><p class="note" style="margin-bottom:10px;">Borra el equipo, los partidos y todas las estadísticas de este dispositivo.'+(state.demo?'':' Antes se guarda una copia automática por si te arrepientes.')+'</p>'+(state.ui.confirm==='reset'?'<button type="button" class="btn danger" data-act="reset-yes">Sí, borrar todo</button>':'<button type="button" class="btn ghost" data-act="ask" data-key="reset">Borrar todo</button>')+'</div>';
 }
 
@@ -758,7 +795,7 @@ function cleanData(d){
     mids[m.id]=1;
     var ev=[];
     (Array.isArray(m.events)?m.events:[]).forEach(function(e){
-      if(e && ids[e.p] && skillById(e.s) && (e.k==='pt'||e.k==='ok'||e.k==='neg'||e.k==='bad')) ev.push({p:e.p,s:e.s,k:(e.s==='defensa'&&e.k==='pt')?'ok':e.k,t:typeof e.t==='number'?e.t:0});
+      if(e && ids[e.p] && skillById(e.s) && (e.k==='pt'||e.k==='ok'||e.k==='neg'||e.k==='bad')) { var ce={p:e.p,s:e.s,k:(e.s==='defensa'&&e.k==='pt')?'ok':e.k,t:typeof e.t==='number'?e.t:0}; if(e.set===1||e.set===2||e.set===3||e.set===4||e.set===5) ce.set=e.set; ev.push(ce); }
     });
     var sc={bo:(m.score&&m.score.bo===3)?3:5,log:[]};
     if(m.score && Array.isArray(m.score.log)) m.score.log.slice(0,600).forEach(function(l){ if(l&&(l.w==='u'||l.w==='r')) sc.log.push(typeof l.t==='number'?{w:l.w,t:l.t}:{w:l.w}); });
@@ -778,7 +815,7 @@ function applyData(d,why){
   bkSafe(why);
   state.team=d.team; state.players=d.players; state.lineup=d.lineup; state.libero=d.libero; state.matches=d.matches; state.curMatch=d.curMatch; state.demo=false;
   ensureMatch(); ensureLineup();
-  state.ui.onboarded=true; state.ui.tab='team'; state.ui.scope='all'; state.ui.sel=null; state.ui.statPlayer=null; state.ui.confirm=null; state.ui.showSnaps=false;
+  state.ui.onboarded=true; state.ui.tab='team'; state.ui.scope='all'; state.ui.set='all'; state.ui.sel=null; state.ui.statPlayer=null; state.ui.confirm=null; state.ui.showSnaps=false;
   lastAction=null;
   render(); window.scrollTo(0,0); toast('Copia restaurada.',2200);
 }
@@ -982,11 +1019,11 @@ function buildXlsx(sheets){
 /* --- contenido del informe --- */
 function reportData(scope){
   var isAll=scope==='all';
-  var m=isAll?null:(scope==='cur'?curMatchObj():state.matches.find(function(x){return x.id===scope;}));
+  var m=scopeMatch(scope), set=activeSet(scope);
   var ev=scopeEvents(scope), tl=tally(ev), now=new Date();
   var st=(m&&m.score&&m.score.log.length)?scoreState(m.score):null;
-  return {isAll:isAll,m:m,ev:ev,tl:tl,now:now,st:st,team:state.team.name||'Mi equipo',
-    vista:isAll?'Toda la temporada ('+state.matches.length+' partidos)':('Partido vs '+(m?m.rival:'')+(m&&m.date?' ('+fmtDateLong(m.date)+')':''))};
+  return {isAll:isAll,m:m,set:set,ev:ev,tl:tl,now:now,st:st,team:state.team.name||'Mi equipo',
+    vista:isAll?'Toda la temporada ('+state.matches.length+' partidos)':('Partido vs '+(m?m.rival:'')+(m&&m.date?' ('+fmtDateLong(m.date)+')':'')+(set?' · Set '+set:''))};
 }
 function fmtDateLong(iso){ var p=String(iso||'').split('-'); return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:iso; }
 function scoreText(st){ if(!st) return ''; return 'Sets '+st.wu+'-'+st.wr+(st.sets.length?' · parciales '+st.sets.map(function(x){return x.u+'-'+x.r;}).join(', '):'')+(!st.over&&(st.cu||st.cr)?' · set en juego '+st.cu+'-'+st.cr:'')+(st.over?' · terminado':''); }
@@ -1017,13 +1054,14 @@ function statsSheets(R){
   sheets.push({name:'Por jugadora',rows:wide,bold:[0],freeze:1,widths:[8,18,10,10,14,9,10,12,10,10,10]});
   sheets.push({name:'Detalle jugadoras',rows:pl,bold:plBold,freeze:1,widths:[8,18,13,8,8,9,8,8,10]});
 
-  var jg=[['Nº','Hora'].concat(R.isAll?['Partido']:[]).concat(['Dorsal','Jugadora','Fundamento','Resultado'])], i=0;
+  var jg=[['Nº','Hora'].concat(R.isAll?['Partido']:[]).concat(['Set','Dorsal','Jugadora','Fundamento','Resultado'])], i=0;
   var src=R.isAll?state.matches:[R.m];
   src.forEach(function(mm){ if(!mm) return; mm.events.forEach(function(e){
+    if(R.set && e.set!==R.set) return;
     var p=player(e.p), d=new Date(e.t), num=p?parseInt(p.num,10):'';
-    i++; jg.push([i,(e.t&&!isNaN(d))?pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds()):''].concat(R.isAll?[matchLabel(mm)]:[]).concat([isNaN(num)?(p?p.num:''):num,p?p.name:'',(skillById(e.s)||{name:e.s}).name,outLabel(e.s,e.k)]));
+    i++; jg.push([i,(e.t&&!isNaN(d))?pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds()):''].concat(R.isAll?[matchLabel(mm)]:[]).concat([e.set||'',isNaN(num)?(p?p.num:''):num,p?p.name:'',(skillById(e.s)||{name:e.s}).name,outLabel(e.s,e.k)]));
   }); });
-  sheets.push({name:'Jugadas',rows:jg,bold:[0],freeze:1,widths:R.isAll?[7,10,26,8,18,13,16]:[7,10,8,18,13,16]});
+  sheets.push({name:'Jugadas',rows:jg,bold:[0],freeze:1,widths:R.isAll?[7,10,26,6,8,18,13,16]:[7,10,6,8,18,13,16]});
   return sheets;
 }
 function statsText(R){
@@ -1112,19 +1150,21 @@ function handle(act,d){
   switch(act){
     case 'tab': state.ui.tab=d.tab; state.ui.confirm=null; render(); window.scrollTo(0,0); return;
     case 'pick': state.ui.sel=d.pid; render(); return;
+    case 'pick-set': state.ui.set=parseInt(d.set,10)||'all'; render(); window.scrollTo(0,0); return;
     case 'rec': {
       var pid=state.ui.sel, cm=curMatchObj();
       if(!pid||!cm){ toast('Elige una jugadora primero.'); return; }
       var tt=Date.now(); if(tt<=lastT) tt=lastT+1; lastT=tt;
-      var ev={p:pid,s:d.skill,k:d.k,t:tt};
+      var ev={p:pid,s:d.skill,k:d.k,t:tt,set:curSetNo(cm)};
       cm.events.push(ev); lastAction=ev;
-      var scoredMsg=null, scored=false;
-      if(d.k==='pt' && (d.skill==='saque'||d.skill==='ataque'||d.skill==='bloqueo')){ scoredMsg=addPoint('u',ev.t); scored=(scoredMsg!==null); }
+      var scoredMsg=null, scored='';
+      if(d.k==='pt' && (d.skill==='saque'||d.skill==='ataque'||d.skill==='bloqueo')){ scoredMsg=addPoint('u',ev.t); if(scoredMsg!==null) scored=' · +1 marcador'; }
+      else if(d.k==='bad' && state.autoRival!==false){ scoredMsg=addPoint('r',ev.t); if(scoredMsg!==null) scored=' · +1 rival'; }
       var y=render();
       var sk=skillById(d.skill), ol=sk.outs.find(function(o){return o.k===d.k;}), pl=player(pid);
       var btn=document.querySelector('.out[data-skill="'+d.skill+'"][data-k="'+d.k+'"]'); if(btn) btn.classList.add('pop');
       window.scrollTo(0,y);
-      vibrate(); toast(scoredMsg ? scoredMsg : '+1 '+sk.name+' · '+ol.l+' · #'+(pl?pl.num:'')+' '+(pl?pl.name:'')+(scored?' · +1 marcador':''),scoredMsg?2800:1400);
+      vibrate(); toast(scoredMsg ? scoredMsg : '+1 '+sk.name+' · '+ol.l+' · #'+(pl?pl.num:'')+' '+(pl?pl.name:'')+scored,scoredMsg?2800:1400);
       return;
     }
     case 'undo': {
@@ -1151,7 +1191,7 @@ function handle(act,d){
     case 'demo': {
       bkSafe('Antes de cargar el ejemplo');
       var dm=makeDemo(); state.team.name='Vóley Club Ejemplo'; state.players=dm.players; state.matches=dm.matches;
-      state.curMatch='dm2'; state.demo=true; state.lineup=[]; state.libero=null; state.ui.sel='d4'; state.ui.statPlayer=null; state.ui.onboarded=true; state.ui.tab='team'; state.ui.scope='all'; lastAction=null;
+      state.curMatch='dm2'; state.demo=true; state.lineup=[]; state.libero=null; state.ui.sel='d4'; state.ui.statPlayer=null; state.ui.onboarded=true; state.ui.tab='team'; state.ui.scope='all'; state.ui.set='all'; lastAction=null;
       render(); window.scrollTo(0,0); return;
     }
     case 'new-match': {
@@ -1204,8 +1244,10 @@ document.addEventListener('click',function(e){
 });
 document.addEventListener('change',function(e){
   var el=e.target; if(!el||!el.dataset) return;
-  if(el.dataset.change==='scope'){ state.ui.scope=el.value; render(); }
+  if(el.dataset.change==='scope'){ state.ui.scope=el.value; state.ui.set='all'; render(); }
   else if(el.dataset.change==='savefmt'){ state.ui.saveFmt=el.value==='txt'?'txt':'xlsx'; persist(); render(); }
+  else if(el.dataset.change==='autorival'){ state.autoRival=el.value!=='0'; render(); }
+  else if(el.dataset.change==='set'){ state.ui.set=el.value==='all'?'all':parseInt(el.value,10)||'all'; render(); }
   else if(el.dataset.change==='bo'){ var cmb=curMatchObj(); if(cmb){ scoreOf(cmb).bo=el.value==='3'?3:5; render(); } }
   else if(el.dataset.change==='restore-file'){ restoreFromFile(el.files&&el.files[0]); el.value=''; }
   else if(el.dataset.change==='statplayer'){ state.ui.statPlayer=el.value; render(); }
