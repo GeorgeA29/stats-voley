@@ -100,22 +100,25 @@ img{max-width:100%;}
   .libtag{position:absolute;right:7px;bottom:5px;font-size:9px;font-weight:800;letter-spacing:.06em;color:var(--lib);text-transform:uppercase;pointer-events:none;}
   .slot.libempty{background:transparent;box-shadow:none;border:2px dashed var(--lib);display:flex;align-items:center;justify-content:center;color:var(--lib);font-weight:700;font-size:13px;}
   .slot.libempty .swapwrap{inset:0;top:0;right:0;width:100%;height:100%;border-radius:11px;}
-  .score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) 38px;gap:6px;}
+  .score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;}
   .sbtn{background:var(--surface);border-radius:14px;box-shadow:var(--shadow);padding:3px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:50px;min-width:0;}
   .sbtn small{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.1;}
   .sbtn b{font-family:var(--font-display);font-weight:800;font-size:26px;line-height:1;font-variant-numeric:tabular-nums;}
   .sbtn.us{box-shadow:inset 0 -3px 0 var(--brand),var(--shadow);}
-  .sbtn:disabled{opacity:.5;}
+  .sbtn.done{opacity:.5;}
   .smid{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 2px;min-width:44px;}
   .smid small{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);line-height:1.1;}
   .smid b{font-family:var(--font-display);font-weight:800;font-size:18px;line-height:1.1;}
   .sundo{background:var(--surface2);border-radius:12px;color:var(--muted);display:flex;align-items:center;justify-content:center;}
   .sundo svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
   .sundo:disabled{opacity:.4;}
-  .tos{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
-  .tobtn{background:var(--surface2);border-radius:10px;min-height:34px;padding:4px 3px;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .tobtn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;vertical-align:-2px;margin-right:3px;}
-  .tobtn b{color:var(--ink);font-variant-numeric:tabular-nums;}
+  .sbtn{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}
+  .tos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr);gap:6px;}
+  .tobtn{background:var(--surface2);border-radius:10px;min-height:34px;padding:2px 1px;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;min-width:0;}
+  .tobtn small{font-size:9px;font-weight:700;text-transform:uppercase;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .tobtn b{color:var(--ink);font-size:13px;font-variant-numeric:tabular-nums;}
+  .tos .sundo{min-height:34px;border-radius:10px;background:var(--brand);color:var(--brand-ink);}
+  .tos .sundo svg{width:18px;height:18px;}
   .tobtn:disabled{opacity:.4;}
   .slot{position:relative;background:var(--surface);border-radius:14px;box-shadow:var(--shadow);border:3px solid transparent;min-height:0;min-width:0;}
   .slot.vacant{opacity:.35;}
@@ -161,9 +164,6 @@ img{max-width:100%;}
   .legrow b{font-family:var(--font-display);font-weight:700;font-size:16px;text-transform:uppercase;min-width:92px;}
   .legrow span{display:inline-flex;align-items:center;gap:5px;color:var(--muted);}
   .legrow span em{font-style:normal;font-weight:700;color:var(--ink);}
-  .lastbar{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:12px;padding:8px 8px 8px 12px;margin-bottom:10px;font-size:14px;box-shadow:var(--shadow);}
-  .lastbar .txt{flex:1;min-width:0;overflow-wrap:anywhere;}
-  .lastbar .txt b{font-weight:600;}
   /* registro */
   .skill{background:var(--surface);border-radius:18px;padding:12px;margin-bottom:10px;box-shadow:var(--shadow);}
   .skill h3{font-family:var(--font-display);font-weight:700;font-size:20px;text-transform:uppercase;letter-spacing:.02em;margin:0 0 8px 4px;}
@@ -552,17 +552,18 @@ function lastOf(m){
 }
 function scoreHTML(cm){
   if(!cm) return '';
-  var st=scoreState(cm.score||{bo:5,log:[]}), nlog=(cm.score&&cm.score.log.length)||0;
-  var us=esc(state.team.name||'Nosotros'), rv=esc(cm.rival||'Rival');
+  var st=scoreState(cm.score||{bo:5,log:[]});
+  var us=esc(state.team.name||'Nosotros'), rv=esc(cm.rival||'Rival'), hasLast=!!lastOf(cm);
   return '<div class="score" role="group" aria-label="Marcador">'
-    +'<button type="button" class="sbtn us" data-act="sc-u"'+(st.over?' disabled':'')+' aria-label="Punto para '+us+', van '+st.cu+'"><small>'+us+'</small><b>'+st.cu+'</b></button>'
+    +'<button type="button" class="sbtn us'+(st.over?' done':'')+'" data-act="sc-u" data-hold="u"'+(st.over?' aria-disabled="true"':'')+' aria-label="Punto para '+us+', van '+st.cu+'. Mantén pulsado para restar uno"><small>'+us+'</small><b>'+st.cu+'</b></button>'
     +'<div class="smid"><small>'+(st.over?'Final':'Set '+st.setNo)+'</small><b>'+st.wu+'–'+st.wr+'</b></div>'
-    +'<button type="button" class="sbtn" data-act="sc-r"'+(st.over?' disabled':'')+' aria-label="Punto para '+rv+', van '+st.cr+'"><small>'+rv+'</small><b>'+st.cr+'</b></button>'
-    +'<button type="button" class="sundo" data-act="sc-undo"'+(nlog?'':' disabled')+' aria-label="Quitar el último punto del marcador"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button></div>'
+    +'<button type="button" class="sbtn'+(st.over?' done':'')+'" data-act="sc-r" data-hold="r"'+(st.over?' aria-disabled="true"':'')+' aria-label="Punto para '+rv+', van '+st.cr+'. Mantén pulsado para restar uno"><small>'+rv+'</small><b>'+st.cr+'</b></button>'
+    +'</div>'
     +'<div class="tos">'+[['u','Tiempo nuestro','Nuestro'],['r','Tiempo del rival','Rival']].map(function(o){
       var used=toUsed(cm,o[0]);
-      return '<button type="button" class="tobtn" data-act="to" data-w="'+o[0]+'"'+(st.over||used>=2?' disabled':'')+' aria-label="'+o[1]+', llevan '+used+' de 2 en este set"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></svg>'+o[2]+' <b>'+used+'/2</b></button>';
-    }).join('')+'</div>';
+      return '<button type="button" class="tobtn" data-act="to" data-w="'+o[0]+'"'+(st.over||used>=2?' disabled':'')+' aria-label="'+o[1]+', llevan '+used+' de 2 en este set"><small>'+o[2]+'</small><b>'+used+'/2</b></button>';
+    }).join('')
+    +'<button type="button" class="sundo" data-act="undo"'+(hasLast?'':' disabled')+' aria-label="Deshacer la última jugada o tiempo muerto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button></div>';
 }
 
 var toastTimer=null;
@@ -674,15 +675,20 @@ function renderReg(){
   var lu=ensureLineup().map(player).filter(Boolean);
   var sel=(state.ui.sel && (lu.some(function(p){return p.id===state.ui.sel;}) || (state.libero===state.ui.sel))) ? state.ui.sel : (lu[0]?lu[0].id:null);
   state.ui.sel=sel;
-  var tl=tally(cm?cm.events:[]);
+  /* Opción de Más: con "Set a set" los números de los botones vuelven a 0 en cada set. */
+  var bySet=!!(cm && state.regBySet), setNo=bySet?curSetNo(cm):0;
+  var tl=tally(cm?(bySet?cm.events.filter(function(e){return e.set===setNo;}):cm.events):[]);
   var mine=tl.players[sel]||emptyMap();
   var bench=sortedPlayers().filter(function(p){return state.lineup.indexOf(p.id)<0 && p.id!==state.libero;});
   var lib=state.libero?player(state.libero):null;
   var benchOpts='<option value="">'+(bench.length?'Cambiar por…':'Sin suplentes')+'</option>'
     +bench.map(function(b){ return '<option value="'+esc(b.id)+'">'+esc(b.num)+' · '+esc(b.name)+'</option>'; }).join('');
+  /* En pista se muestran por dorsal, de menor a mayor, aunque haya cambios; data-slot sigue apuntando a su hueco real en state.lineup. */
+  var order=lu.map(function(p){ return {p:p,i:state.lineup.indexOf(p.id)}; });
+  order.sort(function(a,b){ return (parseInt(a.p.num,10)||0)-(parseInt(b.p.num,10)||0) || a.p.num.localeCompare(b.p.num); });
   var slots='';
-  for(var i=0;i<6;i++){
-    var p=lu[i];
+  for(var k=0;k<6;k++){
+    var p=order[k]?order[k].p:null, i=order[k]?order[k].i:k;
     if(!p){ slots+='<div class="slot vacant"></div>'; continue; }
     slots+='<div class="slot'+(p.id===sel?' sel':'')+'">'
       +'<button type="button" class="pickbtn" data-act="pick" data-pid="'+esc(p.id)+'" aria-label="Registrar para '+esc(p.name)+', número '+esc(p.num)+'"><span class="jersey">'+esc(p.num)+'</span><span class="nm">'+esc(p.name)+'</span></button>'
@@ -707,22 +713,15 @@ function renderReg(){
           +(o.s?'<span class="sym">'+esc(o.s)+'</span>':'')+'<span class="c">'+mine[sk.id][o.k]+'</span></button>';
       }).join('')+'</div></div>';
   }).join('');
-  var last='';
-  if(lastAction && lastAction.to && cm){
-    last='<div class="lastbar"><div class="txt">Última: <b>Tiempo muerto '+(lastAction.to.w==='u'?'nuestro':'del rival')+'</b> · Set '+lastAction.to.set+'</div><button type="button" class="btn small" data-act="undo">Deshacer</button></div>';
-  } else if(lastAction && cm && cm.events.length){
-    var lp=player(lastAction.p), lsk=skillById(lastAction.s), ol=lsk.outs.find(function(o){return o.k===lastAction.k;});
-    last='<div class="lastbar"><div class="txt">Última: <b>'+esc(lsk.name)+' · '+esc(ol.l)+'</b> · '+(lp?'#'+esc(lp.num)+' '+esc(lp.name):'')+'</div><button type="button" class="btn small" data-act="undo">Deshacer</button></div>';
-  }
   var legend='<div class="card"><h2>Leyenda</h2>'+SKILLS.map(function(sk){
     return '<div class="legrow"><b>'+esc(sk.name)+'</b>'+sk.outs.map(function(o){
       return '<span><i class="dot '+o.k+'"></i>'+(o.s?'<em>'+esc(o.s)+'</em> ':'')+esc(o.l)+'</span>';
     }).join('')+'</div>';
-  }).join('')+'<p class="note" style="margin-top:8px;">Los colores van de mejor a peor, de izquierda a derecha: verde, azul, naranja y rojo. El botón con las flechas de cada jugadora sirve para cambiarla por una suplente. La ficha morada de abajo es la líbero.</p></div>';
-  return headHTML(cm?esc(matchLabel(cm))+' · '+actionsOf(tl.team)+' acciones':'Sin partido',true)
-    +(ended?'<div class="endbar"><b>Partido terminado · '+ended.wu+'–'+ended.wr+'</b>No se pueden registrar más jugadas. Si el último punto fue un error, quítalo con la flecha del marcador.</div>':'')
+  }).join('')+'<p class="note" style="margin-top:8px;">Los colores van de mejor a peor, de izquierda a derecha: verde, azul, naranja y rojo. El botón con las flechas de cada jugadora sirve para cambiarla por una suplente. La ficha morada de abajo es la líbero. Las jugadoras en pista salen ordenadas por dorsal.</p><p class="note" style="margin-top:6px;">Marcador: toca para sumar un punto y mantén pulsado para restarlo. El botón de color junto a los tiempos muertos deshace la última jugada o tiempo muerto.</p></div>';
+  return headHTML(cm?esc(matchLabel(cm))+' · '+(bySet?'Set '+setNo+' · ':'')+actionsOf(tl.team)+' acciones':'Sin partido',true)
+    +(ended?'<div class="endbar"><b>Partido terminado · '+ended.wu+'–'+ended.wr+'</b>No se pueden registrar más jugadas. Si el último punto fue un error, mantén pulsado el marcador de ese equipo para restarlo.</div>':'')
     +'<div class="regwrap"><div class="lineup">'+slots+libSlot+'</div><div class="rskills">'+skills+scoreHTML(cm)+'</div></div>'
-    +last+legend;
+    +legend;
 }
 
 function playerSection(tl){
@@ -795,6 +794,8 @@ function renderMore(){
     +(cm?'<div class="card"><h2>Marcador</h2><p class="note">'+esc(matchLabel(cm))+'</p>'
       +'<div class="opt"><label for="bo">Formato</label><select id="bo" data-change="bo"><option value="5"'+(bo===5?' selected':'')+'>Al mejor de 5</option><option value="3"'+(bo===3?' selected':'')+'>Al mejor de 3</option></select></div>'
       +'<div class="opt"><label for="autorival">Tus errores dan punto al rival</label><select id="autorival" data-change="autorival"><option value="1"'+(state.autoRival!==false?' selected':'')+'>Sí</option><option value="0"'+(state.autoRival===false?' selected':'')+'>No</option></select></div>'
+      +'<div class="opt"><label for="regbyset">Números al registrar</label><select id="regbyset" data-change="regbyset"><option value="0"'+(state.regBySet?'':' selected')+'>Todo el partido</option><option value="1"'+(state.regBySet?' selected':'')+'>Set a set</option></select></div>'
+      +'<p class="note" style="margin-top:4px;">Con «Set a set», los números de los botones de Registrar empiezan en 0 en cada set. Las estadísticas no cambian.</p>'
       +'<div class="sp8"></div>'+confirmBtn('scorereset','Reiniciar marcador','Sí, reiniciar','score-reset','')+'</div>':'')
     /* Guardar estadísticas */
     +'<div class="card"><h2>Guardar estadísticas</h2><p class="note" style="margin-bottom:10px;">Vista elegida en Partidos: '+b+esc(scopeName(state.ui.scope))+'</b></p>'
@@ -1353,8 +1354,9 @@ function handle(act,d){
     }
     case 'undo': {
       var cm2=curMatchObj(); if(!cm2) return;
-      if(lastAction && lastAction.to){
-        var ix=(cm2.timeouts||[]).indexOf(lastAction.to); if(ix>=0) cm2.timeouts.splice(ix,1);
+      var la=lastOf(cm2); if(!la) return;
+      if(la.to){
+        var ix=(cm2.timeouts||[]).indexOf(la.to); if(ix>=0) cm2.timeouts.splice(ix,1);
       } else {
         if(!cm2.events.length) return;
         var removed=cm2.events.pop();
@@ -1414,9 +1416,15 @@ function handle(act,d){
       var to5={w:w5,n:cm5.score.log.length,set:st5.setNo,t:t5}; cm5.timeouts.push(to5); lastAction={to:to5};
       var y5=render(); window.scrollTo(0,y5); vibrate(); return;
     }
-    case 'sc-undo': {
-      var cm3=curMatchObj(); if(!cm3||!cm3.score||!cm3.score.log.length) return;
-      cm3.score.log.pop(); var y4=render(); window.scrollTo(0,y4); return;
+    case 'sc-dec': {
+      /* Mantener pulsado un marcador: quita el último punto de ese equipo en el set en juego.
+         Si el set (o el partido) acaba de cerrarse con un punto suyo, quita ese punto y lo reabre. */
+      var cm6=curMatchObj(); if(!cm6) return;
+      var sc6=scoreOf(cm6), st6=scoreState(sc6), w6=d.w==='r'?'r':'u', lg6=sc6.log;
+      var inSet=!st6.over && (w6==='u'?st6.cu:st6.cr);
+      if(!inSet && !(lg6.length && lg6[lg6.length-1].w===w6)){ toast('No hay puntos que restar en este set.',1800); return; }
+      for(var q6=lg6.length-1;q6>=0;q6--){ if(lg6[q6].w===w6){ lg6.splice(q6,1); break; } }
+      var y6=render(); window.scrollTo(0,y6); vibrate(); toast('Punto restado',1200); return;
     }
     case 'score-reset': {
       var cm4=curMatchObj(); if(cm4&&cm4.score){ cm4.score.log=[]; cm4.timeouts=[]; if(lastAction&&lastAction.to) lastAction=lastOf(cm4); } state.ui.confirm=null; render(); toast('Marcador reiniciado.',1800); return;
@@ -1439,7 +1447,20 @@ function handle(act,d){
     case 'reset-yes': bkSafe('Antes de borrar todo'); var lf0=state.backup&&state.backup.lastFile, th0=state.theme; clearSaved(); state=freshState(); state.backup.lastFile=lf0||null; if(th0) state.theme=th0; lastAction=null; render(); window.scrollTo(0,0); return;
   }
 }
+/* Pulsación larga en un marcador (0,6 s): resta un punto a ese equipo; el toque normal sigue sumando. */
+var holdTimer=null, holdFired=false, holdX=0, holdY=0;
+function holdCancel(){ clearTimeout(holdTimer); holdTimer=null; }
+document.addEventListener('pointerdown',function(e){
+  var b=e.target.closest('[data-hold]'); holdCancel(); holdFired=false;
+  if(!b || b.disabled) return;
+  holdX=e.clientX; holdY=e.clientY;
+  holdTimer=setTimeout(function(){ holdTimer=null; holdFired=true; handle('sc-dec',{w:b.dataset.hold}); },600);
+});
+document.addEventListener('pointermove',function(e){ if(holdTimer && Math.abs(e.clientX-holdX)+Math.abs(e.clientY-holdY)>12) holdCancel(); });
+['pointerup','pointercancel','scroll'].forEach(function(t){ document.addEventListener(t,holdCancel,true); });
+document.addEventListener('contextmenu',function(e){ if(e.target.closest('[data-hold]')) e.preventDefault(); });
 document.addEventListener('click',function(e){
+  if(holdFired){ holdFired=false; if(e.target.closest('[data-hold]')){ e.preventDefault(); return; } }
   var b=e.target.closest('[data-act]'); if(!b) return;
   handle(b.dataset.act,b.dataset);
 });
@@ -1449,6 +1470,7 @@ document.addEventListener('change',function(e){
   else if(el.dataset.change==='savefmt'){ state.ui.saveFmt=el.value==='txt'?'txt':'xlsx'; persist(); render(); }
   else if(el.dataset.change==='theme-mode'){ state.theme=themeOf(); state.theme.mode=el.value; render(); }
   else if(el.dataset.change==='autorival'){ state.autoRival=el.value!=='0'; render(); }
+  else if(el.dataset.change==='regbyset'){ state.regBySet=el.value==='1'; render(); }
   else if(el.dataset.change==='set'){ state.ui.set=el.value==='all'?'all':parseInt(el.value,10)||'all'; render(); }
   else if(el.dataset.change==='bo'){ var cmb=curMatchObj(); if(cmb){ scoreOf(cmb).bo=el.value==='3'?3:5; render(); } }
   else if(el.dataset.change==='restore-file'){ restoreFromFile(el.files&&el.files[0]); el.value=''; }
