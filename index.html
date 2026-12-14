@@ -74,7 +74,7 @@ img{max-width:100%;}
   .card{background:var(--surface);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow);min-width:0;}
   .card h2{font-family:var(--font-display);font-weight:700;font-size:20px;text-transform:uppercase;letter-spacing:.02em;margin-bottom:10px;}
   .lbl{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:500;}
-  input[type=text],input[type=date],select{width:100%;background:var(--surface2);border:2px solid transparent;color:var(--ink);border-radius:12px;padding:12px 12px;font-size:16px;font-family:inherit;margin-bottom:12px;}
+  input[type=text],input[type=date],input[type=time],select{width:100%;background:var(--surface2);border:2px solid transparent;color:var(--ink);border-radius:12px;padding:12px 12px;font-size:16px;font-family:inherit;margin-bottom:12px;}
   select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 20px) center,calc(100% - 15px) center;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:36px;}
   .row{display:flex;gap:8px;}
   .row>*{flex:1;min-width:0;}
@@ -92,6 +92,10 @@ img{max-width:100%;}
   /* registrar: jugadores a la izquierda, opciones a la derecha, todo en una pantalla */
   .head.compact{margin-bottom:10px;}
   .head.compact h1{font-size:24px;}
+  .teamsel{position:relative;min-width:0;}
+  .teamsel h1 .chev{font-size:.8em;margin-left:6px;vertical-align:.05em;color:var(--brand);}
+  .teamsel select{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;border:0;font-size:16px;cursor:pointer;}
+  .teamsel:focus-within{outline:3px solid var(--brand);outline-offset:2px;border-radius:6px;}
   .regwrap{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;height:clamp(456px,calc(100vh - 240px),600px);height:clamp(456px,calc(100svh - 240px),600px);margin-bottom:10px;}
   .lineup,.rskills{display:grid;gap:8px;min-height:0;min-width:0;}
   .lineup{grid-template-rows:repeat(7,minmax(0,1fr));}
@@ -145,9 +149,19 @@ img{max-width:100%;}
   /* Campos que en algunos móviles no respetan el ancho del cuadro */
   input,select{min-width:0;max-width:100%;}
   select{text-overflow:ellipsis;white-space:nowrap;overflow:hidden;}
-  input[type=date]{display:block;min-height:48px;}
-  @supports (-webkit-touch-callout:none){ input[type=date]{-webkit-appearance:none;appearance:none;text-align:left;} }
-  input[type=date]::-webkit-date-and-time-value{text-align:left;}
+  input[type=date],input[type=time]{display:block;min-height:48px;}
+  @supports (-webkit-touch-callout:none){ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;text-align:left;} }
+  input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;}
+  .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;}
+  .endbar .btn{margin-top:8px;}
+  .savewarn{background:#B42318;color:#fff;border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:13px;line-height:1.4;}
+  .savewarn b{display:block;font-size:15px;margin-bottom:2px;}
+  .newsov{position:fixed;inset:0;z-index:80;background:rgba(5,12,28,.55);display:flex;align-items:center;justify-content:center;padding:16px;}
+  .newsbox{background:var(--surface);color:var(--ink);border-radius:18px;padding:18px 16px 14px;max-width:460px;width:100%;max-height:85vh;max-height:85svh;overflow:auto;box-shadow:var(--shadow);}
+  .newsbox h2{margin-bottom:2px;}
+  .newsbox ul{margin:12px 0 14px;padding-left:18px;}
+  .newsbox li{margin-bottom:10px;font-size:14px;line-height:1.45;color:var(--muted);}
+  .newsbox li b{display:block;color:var(--ink);font-size:15px;}
   .filebtn{position:relative;display:block;text-align:center;cursor:pointer;margin-top:8px;}
   .filebtn input{position:absolute;opacity:0;width:1px;height:1px;}
   .filebtn:focus-within{outline:3px solid var(--brand);outline-offset:2px;}
@@ -238,6 +252,7 @@ img{max-width:100%;}
   .mrow .acts .btn{white-space:nowrap;}
   .newmatch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,9.5em);gap:8px;}
   .addrow{display:grid;grid-template-columns:4.2em minmax(0,1fr) 3.2em;gap:8px;margin-bottom:6px;}
+  .addrow.one{grid-template-columns:minmax(0,1fr) 3.2em;}
   .addrow input{margin-bottom:0;}
   .addrow .btn{padding:0;font-size:24px;line-height:1;}
   .opt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);}
@@ -249,9 +264,13 @@ img{max-width:100%;}
   details.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;}
   details.fold>summary::-webkit-details-marker{display:none;}
   details.fold>summary h2{margin:0;}
-  details.fold>summary::after{content:"Ver";font-size:13px;font-weight:600;color:var(--muted);}
+  details.fold>summary::after{content:"";flex:0 0 auto;width:9px;height:9px;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s;margin-right:4px;}
   details.fold[open]>summary{margin-bottom:10px;}
-  details.fold[open]>summary::after{content:"Ocultar";}
+  details.fold[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px);}
+  .fmeta{display:block;font-family:var(--font-body,inherit);font-size:12px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--muted);margin-top:4px;line-height:1.3;}
+  .msec{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:20px 4px 8px;}
+  .head+.msec{margin-top:4px;}
+  .subh{font-size:14px;font-weight:700;margin:0 0 6px;}
   .foldbtn{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:8px 0;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;font-weight:600;color:var(--ink);text-align:left;cursor:pointer;}
   .foldbtn small{font-weight:400;color:var(--muted);}
   .foldbtn .chev{color:var(--muted);font-size:14px;}
@@ -263,6 +282,7 @@ img{max-width:100%;}
   details.more{margin-top:10px;}
   details.more>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);padding:4px 0;}
   details.more p{margin-top:6px;}
+  .tdot{width:12px;height:12px;border-radius:50%;flex:0 0 12px;}
   .tag{font-size:11px;font-weight:700;background:var(--brand);color:var(--brand-ink);padding:2px 8px;border-radius:99px;text-transform:uppercase;}
   /* nav + toast */
   .nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);z-index:20;}
@@ -400,19 +420,31 @@ var STORE_KEY='voley-stats-v1';
 function todayISO(){ try{ return new Date().toLocaleDateString('sv-SE'); }catch(e){ return ''; } }
 function uid(){ return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 function freshState(){
-  return {team:{name:'Mi equipo'},players:[],lineup:[],libero:null,matches:[],curMatch:null,demo:false,backup:{lastFile:null},
+  return {team:{name:'Mi equipo'},players:[],lineup:[],libero:null,matches:[],curMatch:null,teamId:uid(),teams:[],demo:false,backup:{lastFile:null},
     ui:{tab:'reg',sel:null,scope:'all',statPlayer:null,onboarded:false,confirm:null}};
 }
 var state=freshState();
 var lastT=0;
 var lastAction=null; /* {pid,skill,k,t} de esta sesión para deshacer */
 
-function persist(){ try{ localStorage.setItem(STORE_KEY,JSON.stringify(state)); }catch(e){} bkSchedule(); }
+/* Si el móvil no deja guardar (sin espacio o almacenamiento bloqueado), se avisa en vez de callar. */
+var saveFailed=false;
+function persist(){
+  try{ localStorage.setItem(STORE_KEY,JSON.stringify(state)); if(saveFailed){ saveFailed=false; var w=document.getElementById('savewarn'); if(w) w.remove(); } }
+  catch(e){ if(!saveFailed){ saveFailed=true; toast('No se ha podido guardar en el móvil. Haz una copia en archivo en Más › Copias de seguridad.',6000); } showSaveWarn(); }
+  bkSchedule();
+}
+function showSaveWarn(){
+  var app=document.getElementById('app'); if(!app || document.getElementById('savewarn')) return;
+  var el=document.createElement('div'); el.id='savewarn'; el.className='savewarn'; el.setAttribute('role','alert');
+  el.innerHTML='<b>No se están guardando los cambios</b>El móvil no tiene sitio o no deja guardar. Lo que registres ahora se puede perder al cerrar la app. Haz una copia en archivo (Más › Copias de seguridad) y libera espacio.';
+  app.insertBefore(el,app.firstChild);
+}
 function loadSaved(){
   try{
     var raw=localStorage.getItem(STORE_KEY); if(!raw) return;
     var o=JSON.parse(raw);
-    if(o && o.team && Array.isArray(o.players) && Array.isArray(o.matches) && o.ui){ o.ui.confirm=null; if(o.ui.tab==='players') o.ui.tab='team'; if(!Array.isArray(o.lineup)) o.lineup=[]; if(o.libero===undefined) o.libero=null; if(!o.backup) o.backup={lastFile:null}; state=o; }
+    if(o && o.team && Array.isArray(o.players) && Array.isArray(o.matches) && o.ui){ o.ui.confirm=null; if(o.ui.tab==='players') o.ui.tab='team'; if(!Array.isArray(o.lineup)) o.lineup=[]; if(o.libero===undefined) o.libero=null; if(!o.backup) o.backup={lastFile:null}; if(!Array.isArray(o.teams)) o.teams=[]; if(typeof o.teamId!=='string') o.teamId=uid(); state=o; }
   }catch(e){}
 }
 function clearSaved(){ try{ localStorage.removeItem(STORE_KEY); }catch(e){} }
@@ -421,7 +453,28 @@ function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){retu
 function curMatchObj(){ return state.matches.find(function(m){return m.id===state.curMatch;})||null; }
 function player(id){ return state.players.find(function(p){return p.id===id;})||null; }
 function fmtDate(iso){ if(!iso) return ''; var p=iso.split('-'); return p.length===3?p[2]+'/'+p[1]:iso; }
+/* Texto según el equipo: "jugadoras" solo si el nombre lo dice (femenino, fem., chicas...); si no, "jugadores". */
+function fem(name){ return /femenin|\bfem\b|chicas|mujeres|damas/i.test(name===undefined?(state.team&&state.team.name)||'':name); }
+function jg(plural,cap,name){ var w=fem(name)?(plural?'jugadoras':'jugadora'):(plural?'jugadores':'jugador'); return cap?w.charAt(0).toUpperCase()+w.slice(1):w; }
 function matchLabel(m){ return 'vs '+m.rival+(m.date?' · '+fmtDate(m.date):''); }
+function matchWhere(m){ return (m.time?' · '+m.time:'')+(m.venue?' · '+m.venue:''); }
+/* Partido recién creado sin datos todavía: Registrar pide primero rival, día, hora y pabellón. */
+function isBlankMatch(m){ return !!m && !m.setup && !m.events.length && !(m.score&&m.score.log.length) && !(m.timeouts&&m.timeouts.length); }
+function setupHTML(m){
+  var rivals={}, venues={};
+  state.matches.forEach(function(x){ if(x.rival && x.rival!=='Rival') rivals[x.rival]=1; if(x.venue) venues[x.venue]=1; });
+  function dl(id,o){ return '<datalist id="'+id+'">'+Object.keys(o).sort().map(function(v){return '<option value="'+esc(v)+'">';}).join('')+'</datalist>'; }
+  var back=state.ui.newMatch && curMatchObj();
+  return headHTML(m?'Datos del partido':'Nuevo partido',true)
+    +'<div class="card"><h2>¿Contra quién jugáis?</h2>'
+    +'<label class="lbl" for="su-rival">Rival</label><input type="text" id="su-rival" list="dl-rival" maxlength="40" autocomplete="off" placeholder="Ej. CV Alameda" value="'+esc(m&&m.rival!=='Rival'?m.rival:'')+'">'+dl('dl-rival',rivals)
+    +'<div class="two"><div><label class="lbl" for="su-date">Día</label><input type="date" id="su-date" value="'+esc((m&&m.date)||todayISO())+'"></div>'
+    +'<div><label class="lbl" for="su-time">Hora</label><input type="time" id="su-time" value="'+esc((m&&m.time)||'')+'"></div></div>'
+    +'<label class="lbl" for="su-venue">Pabellón</label><input type="text" id="su-venue" list="dl-venue" maxlength="60" autocomplete="off" placeholder="Ej. Pabellón Municipal" value="'+esc((m&&m.venue)||'')+'">'+dl('dl-venue',venues)
+    +'<button type="button" class="btn brand" data-act="setup-go">Empezar a registrar</button>'
+    +(back?'<div class="sp8"></div><button type="button" class="btn ghost" data-act="setup-cancel">Cancelar</button>':'')
+    +'<p class="note" style="margin-top:10px;">Solo hace falta el rival. Los rivales y pabellones que ya hayas usado salen como sugerencia al escribir.</p></div>';
+}
 function scopeMatch(scope){ return scope==='all' ? null : (scope==='cur' ? curMatchObj() : state.matches.find(function(x){return x.id===scope;})||null); }
 /* Sets con jugadas registradas en un partido (las jugadas antiguas no tienen set). */
 function matchSets(m){
@@ -638,7 +691,12 @@ function setsCard(m){
   }).join('')+'</div>';
 }
 function headHTML(sub,compact){
-  return '<div class="head'+(compact?' compact':'')+'"><div><h1>'+esc(state.team.name)+'</h1><div class="sub">'+sub+'</div></div>'+(state.demo?'<span class="demo-tag">Ejemplo</span>':'')+'</div>';
+  /* Con 2 equipos o más, el nombre es un selector para cambiar de equipo. */
+  var title=state.teams.length
+    ? '<div class="teamsel"><h1>'+esc(state.team.name)+'<span class="chev" aria-hidden="true">▾</span></h1><select data-change="team-switch" aria-label="Cambiar de equipo. Ahora: '+esc(state.team.name)+'">'
+      +allTeams().map(function(t){ return '<option value="'+esc(t.id)+'"'+(t.id===state.teamId?' selected':'')+'>'+esc(t.team.name)+'</option>'; }).join('')+'</select></div>'
+    : '<h1>'+esc(state.team.name)+'</h1>';
+  return '<div class="head'+(compact?' compact':'')+'"><div style="min-width:0">'+title+'<div class="sub">'+sub+'</div></div>'+(state.demo?'<span class="demo-tag">Ejemplo</span>':'')+'</div>';
 }
 function heroCard(m){
   var r=rate(overall(m));
@@ -657,12 +715,12 @@ function skillsCard(m,team){
 
 function renderOnboarding(){
   var ps=sortedPlayers();
-  return '<div class="head"><div><h1>Stats de vóley</h1><div class="sub">Registra cada acción con un toque y mira las estadísticas de cada jugadora y del equipo.</div></div></div>'
+  return '<div class="head"><div><h1>Stats de vóley</h1><div class="sub">Registra cada acción con un toque y mira las estadísticas de cada '+jg(0)+' y del equipo.</div></div></div>'
     +'<div class="card"><h2>Tu equipo</h2>'
     +'<label class="lbl" for="ob-team">Nombre del equipo</label><input type="text" id="ob-team" value="'+esc(state.team.name==='Mi equipo'?'':state.team.name)+'" placeholder="Ej. Vóley Club Norte" data-change="team-name">'
-    +'<span class="lbl">Jugadores</span>'
+    +'<span class="lbl">'+jg(1,1)+'</span>'
     +'<div class="row"><input type="text" id="np-num" inputmode="numeric" maxlength="2" placeholder="Nº" aria-label="Dorsal" style="max-width:76px;flex:0 0 76px;"><input type="text" id="np-name" placeholder="Nombre" aria-label="Nombre"></div>'
-    +'<button type="button" class="btn ghost" data-act="add-player" style="margin-bottom:10px;">Añadir jugador</button>'
+    +'<button type="button" class="btn ghost" data-act="add-player" style="margin-bottom:10px;">Añadir '+jg(0)+'</button>'
     +ps.map(function(p){ return '<div class="mrow"><div class="jersey">'+esc(p.num)+'</div><div class="t">'+esc(p.name)+'</div><button type="button" class="btn small ghost" data-act="del-player" data-pid="'+esc(p.id)+'" aria-label="Quitar a '+esc(p.name)+'">Quitar</button></div>'; }).join('')
     +'</div>'
     +'<button type="button" class="btn brand" data-act="start">Empezar a registrar</button><div style="height:10px"></div>'
@@ -672,6 +730,8 @@ function renderOnboarding(){
 
 function renderReg(){
   var cm=curMatchObj();
+  if(state.ui.newMatch) return setupHTML(null);
+  if(isBlankMatch(cm)) return setupHTML(cm);
   var lu=ensureLineup().map(player).filter(Boolean);
   var sel=(state.ui.sel && (lu.some(function(p){return p.id===state.ui.sel;}) || (state.libero===state.ui.sel))) ? state.ui.sel : (lu[0]?lu[0].id:null);
   state.ui.sel=sel;
@@ -697,11 +757,11 @@ function renderReg(){
   var libSlot;
   if(lib){
     libSlot='<div class="slot lib'+(lib.id===sel?' sel':'')+'">'
-      +'<button type="button" class="pickbtn" data-act="pick" data-pid="'+esc(lib.id)+'" aria-label="Registrar para el líbero '+esc(lib.name)+', número '+esc(lib.num)+'"><span class="jersey">'+esc(lib.num)+'</span><span class="nm">'+esc(lib.name)+'</span></button>'
+      +'<button type="button" class="pickbtn" data-act="pick" data-pid="'+esc(lib.id)+'" aria-label="Registrar para '+(fem()?'la':'el')+' líbero '+esc(lib.name)+', número '+esc(lib.num)+'"><span class="jersey">'+esc(lib.num)+'</span><span class="nm">'+esc(lib.name)+'</span></button>'
       +'<span class="libtag">Líbero</span>'
-      +'<div class="swapwrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg><select data-change="swap" data-slot="6" aria-label="Cambiar al líbero '+esc(lib.name)+'">'+benchOpts+'<option value="__none">Sin líbero</option></select></div></div>';
+      +'<div class="swapwrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg><select data-change="swap" data-slot="6" aria-label="Cambiar '+(fem()?'a la':'al')+' líbero '+esc(lib.name)+'">'+benchOpts+'<option value="__none">Sin líbero</option></select></div></div>';
   } else {
-    libSlot='<div class="slot libempty">+ Líbero<div class="swapwrap"><select data-change="swap" data-slot="6" aria-label="Añadir un líbero">'+benchOpts+'</select></div></div>';
+    libSlot='<div class="slot libempty">+ Líbero<div class="swapwrap"><select data-change="swap" data-slot="6" aria-label="Añadir '+(fem()?'una':'un')+' líbero">'+benchOpts+'</select></div></div>';
   }
   /* Partido terminado: no se registran más jugadas (Deshacer y el marcador siguen disponibles para corregir). */
   var ended=cm?scoreState(scoreOf(cm)):null;
@@ -717,24 +777,24 @@ function renderReg(){
     return '<div class="legrow"><b>'+esc(sk.name)+'</b>'+sk.outs.map(function(o){
       return '<span><i class="dot '+o.k+'"></i>'+(o.s?'<em>'+esc(o.s)+'</em> ':'')+esc(o.l)+'</span>';
     }).join('')+'</div>';
-  }).join('')+'<p class="note" style="margin-top:8px;">Los colores van de mejor a peor, de izquierda a derecha: verde, azul, naranja y rojo. El botón con las flechas de cada jugadora sirve para cambiarla por una suplente. La ficha morada de abajo es la líbero. Las jugadoras en pista salen ordenadas por dorsal.</p><p class="note" style="margin-top:6px;">Marcador: toca para sumar un punto y mantén pulsado para restarlo. El botón de color junto a los tiempos muertos deshace la última jugada o tiempo muerto.</p></div>';
+  }).join('')+'<p class="note" style="margin-top:8px;">Los colores van de mejor a peor, de izquierda a derecha: verde, azul, naranja y rojo. '+(fem()?'El botón con las flechas de cada jugadora sirve para cambiarla por una suplente. La ficha morada de abajo es la líbero. Las jugadoras en pista':'El botón con las flechas de cada jugador sirve para cambiarlo por un suplente. La ficha morada de abajo es el líbero. Los jugadores en pista')+' salen '+(fem()?'ordenadas':'ordenados')+' por dorsal.</p><p class="note" style="margin-top:6px;">Marcador: toca para sumar un punto y mantén pulsado para restarlo. El botón de color junto a los tiempos muertos deshace la última jugada o tiempo muerto.</p></div>';
   return headHTML(cm?esc(matchLabel(cm))+' · '+(bySet?'Set '+setNo+' · ':'')+actionsOf(tl.team)+' acciones':'Sin partido',true)
-    +(ended?'<div class="endbar"><b>Partido terminado · '+ended.wu+'–'+ended.wr+'</b>No se pueden registrar más jugadas. Si el último punto fue un error, mantén pulsado el marcador de ese equipo para restarlo.</div>':'')
+    +(ended?'<div class="endbar"><b>Partido terminado · '+ended.wu+'–'+ended.wr+'</b>No se pueden registrar más jugadas. Si el último punto fue un error, mantén pulsado el marcador de ese equipo para restarlo.<button type="button" class="btn brand" data-act="new-match">Nuevo partido</button></div>':'')
     +'<div class="regwrap"><div class="lineup">'+slots+libSlot+'</div><div class="rskills">'+skills+scoreHTML(cm)+'</div></div>'
     +legend;
 }
 
 function playerSection(tl){
   var ps=sortedPlayers();
-  var h='<div class="card" style="padding-bottom:4px;"><h2>Estadísticas de jugadores</h2>';
-  if(!ps.length) return h+'<div class="empty">Añade jugadores en la pestaña Más.</div></div>';
+  var h='<div class="card" style="padding-bottom:4px;"><h2>Estadísticas de '+jg(1)+'</h2>';
+  if(!ps.length) return h+'<div class="empty">Añade '+jg(1)+' en la pestaña Más.</div></div>';
   var sel=(state.ui.statPlayer && player(state.ui.statPlayer)) ? state.ui.statPlayer : ps[0].id;
   state.ui.statPlayer=sel;
-  h+='<label class="lbl" for="statplayer">Elige jugadora</label><select id="statplayer" data-change="statplayer">'
+  h+='<label class="lbl" for="statplayer">Elige '+jg(0)+'</label><select id="statplayer" data-change="statplayer">'
     +ps.map(function(p){ return '<option value="'+esc(p.id)+'"'+(p.id===sel?' selected':'')+'>#'+esc(p.num)+' '+esc(p.name)+'</option>'; }).join('')
     +'</select><p class="note" style="margin:-4px 0 12px;">Datos de: '+esc(scopeName(state.ui.scope))+'</p></div>';
   var m=tl.players[sel]||emptyMap();
-  if(!rate(overall(m)).total) return h+'<div class="card"><div class="empty"><b>Sin acciones</b>Esta jugadora no tiene jugadas registradas en esta vista.</div></div>';
+  if(!rate(overall(m)).total) return h+'<div class="card"><div class="empty"><b>Sin acciones</b>'+(fem()?'Esta jugadora':'Este jugador')+' no tiene jugadas registradas en esta vista.</div></div>';
   return h+heroCard(m)+skillsCard(m,tl.team);
 }
 
@@ -749,7 +809,7 @@ function renderTeam(){
     html+=heroCard(tl.team)+(sm&&!activeSet(state.ui.scope)?setsCard(sm):'')+sideoutCard(state.ui.scope)+skillsCard(tl.team,null)+timeoutsCard(state.ui.scope);
     var ld=leaders(tl,sortedPlayers());
     function leaderCard(l){ return '<div class="leader"><div class="k">'+esc(l.label)+'</div><div class="v">'+esc(l.value)+'</div><div class="w">#'+esc(l.player.num)+' '+esc(l.player.name)+'</div></div>'; }
-    if(ld.length) html+='<div class="card"><h2>Destacadas</h2><div class="leaders">'+ld.map(leaderCard).join('')+'</div></div>';
+    if(ld.length) html+='<div class="card"><h2>'+(fem()?'Destacadas':'Destacados')+'</h2><div class="leaders">'+ld.map(leaderCard).join('')+'</div></div>';
     var wl=worst(tl,sortedPlayers());
     if(wl.length) html+='<div class="card"><h2>A mejorar</h2><div class="leaders">'+wl.map(leaderCard).join('')+'</div></div>';
   }
@@ -763,7 +823,7 @@ function confirmBtn(key,label,confirmLabel,act,data){
 /* Lista de partidos de Más: el partido en juego y los 3 más recientes a la vista; el resto, plegado. */
 function matchRowHTML(m){
   var cur=m.id===state.curMatch;
-  return '<div class="mrow"><div class="t">'+esc(matchLabel(m))+'<small>'+m.events.length+' acciones'+esc(setsLine(m))+'</small></div><div class="acts">'
+  return '<div class="mrow"><div class="t">'+esc(matchLabel(m))+'<small>'+esc(matchWhere(m).replace(/^ · /,''))+(m.time||m.venue?'<br>':'')+m.events.length+' acciones'+esc(setsLine(m))+'</small></div><div class="acts">'
     +(cur?'<span class="tag">En juego</span>':'<button type="button" class="btn small" data-act="set-cur" data-id="'+esc(m.id)+'">Usar</button>')
     +confirmBtn('dm-'+m.id,'Borrar','Sí, borrar','del-match','data-id="'+esc(m.id)+'"')+'</div></div>';
 }
@@ -778,43 +838,89 @@ function matchListHTML(matches){
   return '<div class="sp8"></div>'+cur.concat(top).map(matchRowHTML).join('')
     +(more.length?foldBtn('all',o?'Ver menos':'Ver '+more.length+' partidos más',o)+(o?more.map(matchRowHTML).join(''):''):'');
 }
+/* ============ VARIOS EQUIPOS ============
+   El equipo en uso vive en los campos de siempre (team, players, lineup, libero, matches, curMatch);
+   los demás se guardan enteros en state.teams. Cambiar de equipo es intercambiar uno por otro. */
+function packTeam(){ return {id:state.teamId,team:state.team,players:state.players,lineup:state.lineup||[],libero:state.libero||null,matches:state.matches,curMatch:state.curMatch,color:themeOf().color}; }
+function unpackTeam(t){
+  state.teamId=t.id; state.team=t.team; state.players=t.players; state.lineup=t.lineup||[]; state.libero=t.libero||null; state.matches=t.matches; state.curMatch=t.curMatch;
+  state.theme=themeOf(); if(t.color) state.theme.color=t.color;
+  state.ui.sel=null; state.ui.statPlayer=null; state.ui.scope='all'; state.ui.set='all'; state.ui.confirm=null; state.ui.newMatch=false;
+  ensureMatch(); lastAction=lastOf(curMatchObj());
+}
+function allTeams(){ return [packTeam()].concat(state.teams).sort(function(a,b){ return a.team.name.localeCompare(b.team.name,'es'); }); }
+function switchTeam(id){
+  var i=state.teams.findIndex(function(t){return t.id===id;}); if(i<0) return false;
+  var t=state.teams.splice(i,1)[0]; state.teams.push(packTeam()); unpackTeam(t); return true;
+}
+function addTeam(){
+  var name=val('nt-name').trim().slice(0,40);
+  if(!name){ toast('Escribe el nombre del equipo.'); return; }
+  if(allTeams().some(function(t){return t.team.name.toLowerCase()===name.toLowerCase();})){ toast('Ya hay un equipo con ese nombre.'); return; }
+  var used=allTeams().map(function(t){return t.color;}), free=THEME_COLORS.filter(function(c){return used.indexOf(c.id)<0;})[0];
+  state.teams.push(packTeam());
+  unpackTeam({id:uid(),team:{name:name},players:[],lineup:[],libero:null,matches:[],curMatch:null,color:free?free.id:themeOf().color});
+  render(); window.scrollTo(0,0); toast('Equipo creado. Añade sus '+jg(1)+' en Plantilla.',2600);
+}
+function teamsCard(){
+  var b='<b style="color:var(--ink)">';
+  return '<div class="card"><h2>Mis equipos</h2>'
+    +allTeams().map(function(t){
+      var cur=t.id===state.teamId, col=THEME_COLORS.find(function(c){return c.id===t.color;});
+      return '<div class="mrow"><i class="tdot" style="background:'+(col?col.c:'var(--brand)')+'"></i><div class="t">'+esc(t.team.name)+'<small>'+t.players.length+' '+jg(1,0,t.team.name)+' · '+t.matches.length+' partidos</small></div><div class="acts">'
+        +(cur?'<span class="tag">En uso</span>':'<button type="button" class="btn small" data-act="team-use" data-id="'+esc(t.id)+'">Usar</button>'+confirmBtn('dt-'+t.id,'Borrar','Sí, borrar','del-team','data-id="'+esc(t.id)+'"'))+'</div></div>';
+    }).join('')
+    +'<div class="addrow one" style="margin-top:10px;"><input type="text" id="nt-name" maxlength="40" placeholder="Nombre del nuevo equipo" aria-label="Nombre del nuevo equipo"><button type="button" class="btn brand" data-act="add-team" aria-label="Crear equipo">+</button></div>'
+    +'<p class="note" style="margin-top:8px;">Cada equipo tiene su plantilla, partidos, estadísticas y color. '+(state.teams.length?'Para cambiar de equipo, toca su nombre arriba del todo.':'Con 2 equipos o más, el nombre de arriba sirve para cambiar de equipo.')+'</p></div>';
+}
+/* Tarjeta plegable de Más: se recuerda si estaba abierta (state.ui.folds). */
+function foldCard(key,title,meta,inner){
+  var o=!!(state.ui.folds&&state.ui.folds[key]);
+  return '<details class="card fold" data-fold="'+key+'"'+(o?' open':'')+'><summary><h2>'+title+(meta?'<small class="fmeta">'+meta+'</small>':'')+'</h2></summary>'+inner+'</details>';
+}
+function secHTML(t){ return '<div class="msec">'+t+'</div>'; }
+/* Más, de lo que más se usa a lo que menos: equipo, partidos, datos y, al final, ajustes y ayuda. */
 function renderMore(){
   var ps=sortedPlayers(), cm=curMatchObj();
   var matches=state.matches.slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
   var bo=cm?scoreState(cm.score).bo:5, b='<b style="color:var(--ink)">';
-  return headHTML('Partidos, plantilla y datos')
-    +(state.demo?'<div class="card"><h2>Datos de ejemplo</h2><p class="note" style="margin-bottom:10px;">Estás viendo un equipo de ejemplo. Bórralo cuando quieras para crear el tuyo.</p><button type="button" class="btn brand" data-act="reset-yes">Borrar ejemplo y crear mi equipo</button></div>':'')
-    /* Partidos: crear uno nuevo y la lista, en el mismo cuadro */
-    +'<div class="card"><h2>Partidos</h2>'
-    +'<div class="newmatch"><input type="text" id="mt-rival" placeholder="Rival" aria-label="Rival"><input type="date" id="mt-date" value="'+esc(todayISO())+'" aria-label="Fecha"></div>'
-    +'<button type="button" class="btn brand" data-act="new-match">Crear partido y empezar</button>'
-    +matchListHTML(matches)
-    +'</div>'
-    /* Marcador del partido en juego: solo las opciones; la explicación está en "Cómo se calcula" */
-    +(cm?'<div class="card"><h2>Marcador</h2><p class="note">'+esc(matchLabel(cm))+'</p>'
-      +'<div class="opt"><label for="bo">Formato</label><select id="bo" data-change="bo"><option value="5"'+(bo===5?' selected':'')+'>Al mejor de 5</option><option value="3"'+(bo===3?' selected':'')+'>Al mejor de 3</option></select></div>'
-      +'<div class="opt"><label for="autorival">Tus errores dan punto al rival</label><select id="autorival" data-change="autorival"><option value="1"'+(state.autoRival!==false?' selected':'')+'>Sí</option><option value="0"'+(state.autoRival===false?' selected':'')+'>No</option></select></div>'
-      +'<div class="opt"><label for="regbyset">Números al registrar</label><select id="regbyset" data-change="regbyset"><option value="0"'+(state.regBySet?'':' selected')+'>Todo el partido</option><option value="1"'+(state.regBySet?' selected':'')+'>Set a set</option></select></div>'
-      +'<p class="note" style="margin-top:4px;">Con «Set a set», los números de los botones de Registrar empiezan en 0 en cada set. Las estadísticas no cambian.</p>'
-      +'<div class="sp8"></div>'+confirmBtn('scorereset','Reiniciar marcador','Sí, reiniciar','score-reset','')+'</div>':'')
-    /* Guardar estadísticas */
-    +'<div class="card"><h2>Guardar estadísticas</h2><p class="note" style="margin-bottom:10px;">Vista elegida en Partidos: '+b+esc(scopeName(state.ui.scope))+'</b></p>'
-    +saveStatsBlock()+'<button type="button" class="btn ghost" data-act="export">Tabla simple (CSV)</button></div>'
-    /* Plantilla */
-    +'<div class="card"><h2>Plantilla</h2>'
-    +'<label class="lbl" for="team-name">Nombre del equipo</label><input type="text" id="team-name" value="'+esc(state.team.name)+'" data-change="team-name">'
-    +'<div class="addrow"><input type="text" id="np-num" inputmode="numeric" maxlength="2" placeholder="Nº" aria-label="Dorsal"><input type="text" id="np-name" placeholder="Nombre" aria-label="Nombre"><button type="button" class="btn brand" data-act="add-player" aria-label="Añadir jugador">+</button></div>'
+  var plantilla='<label class="lbl" for="team-name">Nombre del equipo</label><input type="text" id="team-name" value="'+esc(state.team.name)+'" data-change="team-name">'
+    +'<div class="addrow"><input type="text" id="np-num" inputmode="numeric" maxlength="2" placeholder="Nº" aria-label="Dorsal"><input type="text" id="np-name" placeholder="Nombre" aria-label="Nombre"><button type="button" class="btn brand" data-act="add-player" aria-label="Añadir '+jg(0)+'">+</button></div>'
     +ps.map(function(p){
       var asking=state.ui.confirm==='dp-'+p.id;
       return '<div class="mrow"><div class="jersey">'+esc(p.num)+'</div><div class="t">'+esc(p.name)+(asking?'<small>Se borrarán también sus jugadas</small>':'')+'</div><div class="acts">'
         +confirmBtn('dp-'+p.id,'Quitar','Sí, quitar','del-player','data-pid="'+esc(p.id)+'"')+'</div></div>';
-    }).join('')
+    }).join('');
+  var opciones=cm?'<div class="opt"><label for="bo">Formato</label><select id="bo" data-change="bo"><option value="5"'+(bo===5?' selected':'')+'>Al mejor de 5</option><option value="3"'+(bo===3?' selected':'')+'>Al mejor de 3</option></select></div>'
+      +'<div class="opt"><label for="autorival">Tus errores dan punto al rival</label><select id="autorival" data-change="autorival"><option value="1"'+(state.autoRival!==false?' selected':'')+'>Sí</option><option value="0"'+(state.autoRival===false?' selected':'')+'>No</option></select></div>'
+      +'<div class="opt"><label for="regbyset">Números al registrar</label><select id="regbyset" data-change="regbyset"><option value="0"'+(state.regBySet?'':' selected')+'>Todo el partido</option><option value="1"'+(state.regBySet?' selected':'')+'>Set a set</option></select></div>'
+      +'<p class="note" style="margin-top:4px;">Con «Set a set», los números de los botones de Registrar empiezan en 0 en cada set. Las estadísticas no cambian.</p>'
+      +'<div class="sp8"></div>'+confirmBtn('scorereset','Reiniciar marcador','Sí, reiniciar','score-reset',''):'';
+  return headHTML('Partidos, plantilla y datos')
+    +(state.demo?'<div class="card"><h2>Datos de ejemplo</h2><p class="note" style="margin-bottom:10px;">Estás viendo un equipo de ejemplo. Bórralo cuando quieras para crear el tuyo.</p><button type="button" class="btn brand" data-act="reset-yes">Borrar ejemplo y crear mi equipo</button></div>':'')
+    /* 1. Equipo */
+    +secHTML('Tu equipo')
+    +(state.demo?'':teamsCard())
+    +foldCard('plantilla','Plantilla',ps.length+' '+jg(ps.length===1?0:1),plantilla)
+    /* 2. Partidos */
+    +secHTML('Temporada')
+    +'<div class="card"><h2>Partidos</h2>'
+    +'<button type="button" class="btn brand" data-act="new-match">Nuevo partido</button>'
+    +matchListHTML(matches)
     +'</div>'
+    +(cm?foldCard('opciones','Opciones del partido',esc(matchLabel(cm))+' · al mejor de '+bo,opciones):'')
+    /* 3. Datos */
+    +secHTML('Tus datos')
+    +'<div class="card"><h2>Guardar estadísticas</h2><p class="note" style="margin-bottom:10px;">Vista elegida en Partidos: '+b+esc(scopeName(state.ui.scope))+'</b></p>'
+    +saveStatsBlock()+'<button type="button" class="btn ghost" data-act="export">Tabla simple (CSV)</button></div>'
     +backupCard(false)
+    /* 4. Ajustes y ayuda */
+    +secHTML('Ajustes y ayuda')
     +themeCard()
-    /* Ayuda plegada: no ocupa sitio hasta que se abre */
-    +'<details class="card fold"><summary><h2>Cómo se calcula</h2></summary><p class="note">'+b+'Acierto %</b> = (puntos + jugadas acertadas) ÷ jugadas totales.<br>'+b+'Puntos directos</b> = aces + puntos de ataque + puntos de bloqueo.<br>'+b+'Errores</b> = todas las jugadas falladas de cualquier fundamento.<br>En recepción, la doble positiva (++, verde) y la positiva (+, azul) cuentan como acertadas; en defensa, la positiva (+, azul). La negativa (naranja) cuenta como jugada no acertada pero no como error; el fallo, la doble negativa o el error (rojo) cuentan como error. En el saque, el negativo (naranja) tampoco es error.<br>'+b+'Marcador</b>: los aces, puntos de ataque y puntos de bloqueo suman solos un punto a tu equipo; tus errores (rojo) suman solos un punto al rival, salvo que lo desactives. Los demás puntos del rival se suman a mano en Registrar. El set es a 25 puntos (el decisivo a 15) con 2 de ventaja.<br>'+b+'Sets</b>: cada jugada se guarda con el set del marcador en ese momento. Si llevas el marcador, en Partidos puedes ver las estadísticas set a set.<br>'+b+'Side-out</b> = % de puntos que ganáis cuando saca el rival. '+b+'Break-point</b> = % de puntos que ganáis cuando sacáis vosotras. Saca el equipo que ganó el punto anterior; el primer punto de cada set no se cuenta porque no se sabe quién sacó.<br>'+b+'Tiempos muertos</b>: se guardan con el marcador del momento (máximo 2 por equipo y set). En Partidos se ve si se ganó el primer punto después y cómo fueron los 5 puntos siguientes del set.</p></details>'
-    +'<div class="card"><h2>Empezar de cero</h2><p class="note" style="margin-bottom:10px;">Borra el equipo, los partidos y todas las estadísticas de este dispositivo.'+(state.demo?'':' Antes se guarda una copia automática por si te arrepientes.')+'</p>'+(state.ui.confirm==='reset'?'<button type="button" class="btn danger" data-act="reset-yes">Sí, borrar todo</button>':'<button type="button" class="btn ghost" data-act="ask" data-key="reset">Borrar todo</button>')+'</div>';
+    +foldCard('ayuda','Ayuda','Novedades y cómo se calcula',
+      '<button type="button" class="btn ghost" data-act="news-show" style="margin-bottom:12px;">Novedades de la versión '+NOVEDADES[0].v+'</button>'
+      +'<h3 class="subh">Cómo se calcula</h3><p class="note">'+b+'Acierto %</b> = (puntos + jugadas acertadas) ÷ jugadas totales.<br>'+b+'Puntos directos</b> = aces + puntos de ataque + puntos de bloqueo.<br>'+b+'Errores</b> = todas las jugadas falladas de cualquier fundamento.<br>En recepción, la doble positiva (++, verde) y la positiva (+, azul) cuentan como acertadas; en defensa, la positiva (+, azul). La negativa (naranja) cuenta como jugada no acertada pero no como error; el fallo, la doble negativa o el error (rojo) cuentan como error. En el saque, el negativo (naranja) tampoco es error.<br>'+b+'Marcador</b>: los aces, puntos de ataque y puntos de bloqueo suman solos un punto a tu equipo; tus errores (rojo) suman solos un punto al rival, salvo que lo desactives. Los demás puntos del rival se suman a mano en Registrar. El set es a 25 puntos (el decisivo a 15) con 2 de ventaja.<br>'+b+'Sets</b>: cada jugada se guarda con el set del marcador en ese momento. Si llevas el marcador, en Partidos puedes ver las estadísticas set a set.<br>'+b+'Side-out</b> = % de puntos que ganáis cuando saca el rival. '+b+'Break-point</b> = % de puntos que ganáis cuando sacáis vosotras. Saca el equipo que ganó el punto anterior; el primer punto de cada set no se cuenta porque no se sabe quién sacó.<br>'+b+'Tiempos muertos</b>: se guardan con el marcador del momento (máximo 2 por equipo y set). En Partidos se ve si se ganó el primer punto después y cómo fueron los 5 puntos siguientes del set.</p>')
+    +foldCard('borrar','Empezar de cero','Borrar todos los datos de este móvil','<p class="note" style="margin-bottom:10px;">Borra '+(state.teams.length?'todos los equipos':'el equipo')+', los partidos y todas las estadísticas de este dispositivo.'+(state.demo?'':' Antes se guarda una copia automática por si te arrepientes.')+'</p>'+(state.ui.confirm==='reset'?'<button type="button" class="btn danger" data-act="reset-yes">Sí, borrar todo</button>':'<button type="button" class="btn ghost" data-act="ask" data-key="reset">Borrar todo</button>')+'');
 }
 
 /* Apariencia: modo claro/oscuro y color principal del equipo (solo de este dispositivo). */
@@ -837,12 +943,44 @@ function applyTheme(){
 }
 function themeCard(){
   var t=themeOf();
-  return '<div class="card"><h2>Apariencia</h2>'
+  var col=THEME_COLORS.find(function(c){return c.id===t.color;}), modo={auto:'Automático',light:'Claro',dark:'Oscuro'}[t.mode];
+  return foldCard('apariencia','Apariencia',modo+' · '+col.name,''
     +'<div class="opt"><label for="thmode">Modo</label><select id="thmode" data-change="theme-mode">'
     +[['auto','Automático'],['light','Claro'],['dark','Oscuro']].map(function(o){ return '<option value="'+o[0]+'"'+(t.mode===o[0]?' selected':'')+'>'+o[1]+'</option>'; }).join('')+'</select></div>'
     +'<span class="lbl" style="margin-top:6px;">Color del equipo</span><div class="swatches">'
     +THEME_COLORS.map(function(c){ var on=c.id===t.color; return '<button type="button" class="swatch'+(on?' on':'')+'" data-act="theme-color" data-color="'+c.id+'" aria-label="Color '+c.name+'" aria-pressed="'+on+'" style="--sw:'+c.c+'"><i></i><span>'+c.name+'</span></button>'; }).join('')
-    +'</div><p class="note" style="margin-top:8px;">Automático sigue el modo del móvil. Se aplica solo en este dispositivo.</p></div>';
+    +'</div><p class="note" style="margin-top:8px;">Automático sigue el modo del móvil. Cada equipo guarda su color. Se aplica solo en este dispositivo.</p>');
+}
+/* ============ NOVEDADES ============
+   Al publicar una versión nueva, añade aquí su entrada ARRIBA (v = número de la versión del service worker).
+   La primera vez que se abre la app con esa versión sale un aviso con los cambios.
+   Se guarda aparte del resto de datos para que "Borrar todo" no lo vuelva a enseñar. */
+var NOVEDADES=[
+  {v:13, cambios:[
+    ['Varios equipos','Si llevas más de un equipo, créalos en Más › Equipos. Cada uno tiene su plantilla, partidos, estadísticas y color. Para cambiar de equipo, toca su nombre arriba del todo (sale con una flecha ▾).'],
+    ['Ficha del partido','Al empezar un partido nuevo, Registrar te pide primero contra quién jugáis, el día, la hora y el pabellón. Los rivales y pabellones que ya hayas usado salen como sugerencia. Cuando un partido termina, tienes ahí mismo el botón «Nuevo partido».'],
+    ['Más, más ordenado','Ahora va por bloques: tu equipo, temporada, tus datos y, al final, ajustes y ayuda. Lo que se usa poco (plantilla, opciones del partido, apariencia, ayuda y borrar datos) está plegado: tócalo para abrirlo.'],
+    ['Este aviso','Cada vez que se actualice la app verás aquí lo que ha cambiado. Puedes volver a verlo en Más › Novedades.']
+  ]}
+];
+var NEWS_KEY='voley-stats-novedades';
+function newsSeen(){ try{ return parseInt(localStorage.getItem(NEWS_KEY),10)||0; }catch(e){ return 0; } }
+function newsMark(){ try{ localStorage.setItem(NEWS_KEY,String(NOVEDADES[0].v)); }catch(e){} }
+function newsShow(all){
+  var seen=newsSeen(), list=all?NOVEDADES.slice(0,1):NOVEDADES.filter(function(n){return n.v>seen;});
+  if(!seen && !all) list=NOVEDADES.slice(0,1);
+  if(!list.length) return;
+  var old=document.getElementById('news'); if(old) old.remove();
+  var el=document.createElement('div'); el.id='news'; el.className='newsov';
+  el.innerHTML='<div class="newsbox" role="dialog" aria-modal="true" aria-labelledby="news-t"><h2 id="news-t">Novedades</h2><p class="note">'+(list.length>1?'Versiones '+list[list.length-1].v+' a '+list[0].v:'Versión '+list[0].v)+'</p><ul>'
+    +list.map(function(n){ return n.cambios.map(function(c){ return '<li><b>'+esc(c[0])+'</b>'+esc(c[1])+'</li>'; }).join(''); }).join('')
+    +'</ul>'+(!all&&versionBk?'<p class="note" style="margin-bottom:12px;">Antes de actualizar se ha guardado una copia de tus datos. La tienes en Más › Copias de seguridad.</p>':'')+'<button type="button" class="btn brand" data-act="news-ok">Entendido</button></div>';
+  document.body.appendChild(el);
+  var b=el.querySelector('button'); if(b) b.focus();
+}
+function newsOnStart(){
+  if(!state.ui.onboarded){ newsMark(); return; } /* quien estrena la app no necesita la lista de cambios */
+  if(newsSeen()<NOVEDADES[0].v) newsShow(false);
 }
 function render(){
   applyTheme();
@@ -856,6 +994,7 @@ function render(){
   else html=renderMore();
   var y=window.scrollY;
   app.innerHTML=html;
+  if(saveFailed) showSaveWarn();
   Array.prototype.forEach.call(nav.querySelectorAll('button'),function(b){ b.classList.toggle('active',b.dataset.tab===tab); });
   persist();
   return y;
@@ -865,9 +1004,14 @@ function render(){
 var BK={ok:false,list:[],lastH:null,lastAuto:0,timer:null,persisted:null};
 var BK_LIMIT={auto:8,safe:6};
 function slug(s){ return String(s||'equipo').replace(/[^A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ]+/g,'-').replace(/^-+|-+$/g,'')||'equipo'; }
-function snapData(){ return {team:state.team,players:state.players,lineup:state.lineup||[],libero:state.libero||null,matches:state.matches,curMatch:state.curMatch,demo:!!state.demo}; }
-function dataCounts(d){ var a=0; d.matches.forEach(function(m){ a+=m.events.length; }); return {players:d.players.length,matches:d.matches.length,actions:a}; }
-function hasBackupData(d){ return d.players.length>0 || dataCounts(d).actions>0; }
+function snapData(){ return {team:state.team,players:state.players,lineup:state.lineup||[],libero:state.libero||null,matches:state.matches,curMatch:state.curMatch,demo:!!state.demo,teamId:state.teamId,color:themeOf().color,teams:state.teams}; }
+/* Cuenta todos los equipos de la copia. */
+function dataCounts(d){
+  var c={players:0,matches:0,actions:0};
+  [d].concat(d.teams||[]).forEach(function(t){ c.players+=t.players.length; c.matches+=t.matches.length; t.matches.forEach(function(m){ c.actions+=m.events.length; }); });
+  return c;
+}
+function hasBackupData(d){ var c=dataCounts(d); return c.players>0 || c.actions>0; }
 function hashStr(t){ var h=5381; for(var i=0;i<t.length;i++){ h=((h<<5)+h+t.charCodeAt(i))|0; } return String(h)+':'+t.length; }
 function ago(t){
   var sec=Math.max(0,Math.round((Date.now()-t)/1000));
@@ -967,8 +1111,21 @@ try{
   }
 }catch(e){}
 
+/* Copia completa: el equipo en uso más los demás (d.teams). Las copias antiguas solo traen uno. */
 function cleanData(d){
   if(!d||typeof d!=='object') return null;
+  var main=cleanTeam(d), seen={}, teams=[];
+  main.teamId=typeof d.teamId==='string'?d.teamId:uid(); seen[main.teamId]=1;
+  main.color=validColor(d.color);
+  (Array.isArray(d.teams)?d.teams:[]).slice(0,30).forEach(function(t){
+    if(!t||typeof t!=='object') return;
+    var c=cleanTeam(t); c.id=(typeof t.id==='string'&&!seen[t.id])?t.id:uid(); seen[c.id]=1; c.color=validColor(t.color); teams.push(c);
+  });
+  main.teams=teams;
+  return hasBackupData(main)||teams.length ? main : null;
+}
+function validColor(c){ return THEME_COLORS.some(function(x){return x.id===c;})?c:null; }
+function cleanTeam(d){
   var ids={}, players=[], mids={}, matches=[];
   (Array.isArray(d.players)?d.players:[]).forEach(function(p){
     if(p && typeof p.id==='string' && typeof p.num==='string' && typeof p.name==='string' && !ids[p.id]){
@@ -986,9 +1143,12 @@ function cleanData(d){
     if(m.score && Array.isArray(m.score.log)) m.score.log.slice(0,600).forEach(function(l){ if(l&&(l.w==='u'||l.w==='r')) sc.log.push(typeof l.t==='number'?{w:l.w,t:l.t}:{w:l.w}); });
     var tos=[];
     (Array.isArray(m.timeouts)?m.timeouts:[]).slice(0,40).forEach(function(x){ if(x&&(x.w==='u'||x.w==='r')&&typeof x.n==='number'&&x.n>=0) tos.push({w:x.w,n:Math.floor(x.n),set:(x.set>=1&&x.set<=5)?x.set:1,t:typeof x.t==='number'?x.t:0}); });
-    matches.push({id:m.id,rival:String(m.rival||'Rival').slice(0,40),date:typeof m.date==='string'?m.date.slice(0,10):'',events:ev,score:sc,timeouts:tos});
+    var cm0={id:m.id,rival:String(m.rival||'Rival').slice(0,40),date:typeof m.date==='string'?m.date.slice(0,10):'',events:ev,score:sc,timeouts:tos};
+    if(typeof m.time==='string' && /^\d\d:\d\d$/.test(m.time)) cm0.time=m.time;
+    if(typeof m.venue==='string' && m.venue.trim()) cm0.venue=m.venue.trim().slice(0,60);
+    if(m.setup===true) cm0.setup=true;
+    matches.push(cm0);
   });
-  if(!players.length && !matches.length) return null;
   return {
     team:{name:String((d.team&&d.team.name)||'Mi equipo').slice(0,40)},
     players:players,
@@ -1001,6 +1161,7 @@ function cleanData(d){
 function applyData(d,why){
   bkSafe(why);
   state.team=d.team; state.players=d.players; state.lineup=d.lineup; state.libero=d.libero; state.matches=d.matches; state.curMatch=d.curMatch; state.demo=false;
+  state.teamId=d.teamId; state.teams=d.teams; if(d.color){ state.theme=themeOf(); state.theme.color=d.color; }
   ensureMatch(); ensureLineup();
   state.ui.onboarded=true; state.ui.tab='team'; state.ui.scope='all'; state.ui.set='all'; state.ui.sel=null; state.ui.statPlayer=null; state.ui.confirm=null; state.ui.showSnaps=false;
   lastAction=null;
@@ -1227,8 +1388,8 @@ function statsSheets(R){
   res.push([],['Cómo leerlo: Verde = ace, punto o doble positiva; Azul = acertada o positiva; Naranja = negativa (no cuenta como error); Rojo = error, fallo o doble negativa. Acierto % = (verde + azul) / total.']);
   var sheets=[{name:'Resumen',rows:res,bold:[0,hdrRow,totRow],widths:[18,12,10,10,10,10,11]}];
 
-  var pl=[['Dorsal','Jugadora','Fundamento','Verde','Azul','Naranja','Rojo','Total','Acierto %']], plBold=[0];
-  var wide=[['Dorsal','Jugadora','Acciones','Acierto %','Puntos directos','Errores'].concat(SKILLS.map(function(s){return s.name+' %';}))];
+  var pl=[['Dorsal',jg(0,1),'Fundamento','Verde','Azul','Naranja','Rojo','Total','Acierto %']], plBold=[0];
+  var wide=[['Dorsal',jg(0,1),'Acciones','Acierto %','Puntos directos','Errores'].concat(SKILLS.map(function(s){return s.name+' %';}))];
   sortedPlayers().forEach(function(p){
     var map=R.tl.players[p.id]||emptyMap(), oo=overall(map), rr=rate(oo);
     if(!rr.total) return;
@@ -1237,10 +1398,10 @@ function statsSheets(R){
     plBold.push(pl.length); pl.push([num,p.name,'TOTAL',oo.pt,oo.ok,oo.neg,oo.bad,rr.total,pctCell(rr)]);
     wide.push([num,p.name,rr.total,pctCell(rr),directPoints(map),errorsOf(map)].concat(SKILLS.map(function(s){ return pctCell(rate(map[s.id])); })));
   });
-  sheets.push({name:'Por jugadora',rows:wide,bold:[0],freeze:1,widths:[8,18,10,10,14,9,10,12,10,10,10]});
-  sheets.push({name:'Detalle jugadoras',rows:pl,bold:plBold,freeze:1,widths:[8,18,13,8,8,9,8,8,10]});
+  sheets.push({name:'Por '+jg(0),rows:wide,bold:[0],freeze:1,widths:[8,18,10,10,14,9,10,12,10,10,10]});
+  sheets.push({name:'Detalle '+jg(1),rows:pl,bold:plBold,freeze:1,widths:[8,18,13,8,8,9,8,8,10]});
 
-  var jg=[['Nº','Hora'].concat(R.isAll?['Partido']:[]).concat(['Set','Dorsal','Jugadora','Fundamento','Resultado'])], i=0;
+  var jg=[['Nº','Hora'].concat(R.isAll?['Partido']:[]).concat(['Set','Dorsal',jg(0,1),'Fundamento','Resultado'])], i=0;
   var src=R.isAll?state.matches:[R.m];
   src.forEach(function(mm){ if(!mm) return; mm.events.forEach(function(e){
     if(R.set && e.set!==R.set) return;
@@ -1305,7 +1466,7 @@ var DL=null;
 try{ if(window.claude && window.claude.use){ window.claude.use('downloads').then(function(d){DL=d;}).catch(function(){}); } }catch(e){}
 function exportCSV(){
   var ev=scopeEvents(state.ui.scope), tl=tally(ev);
-  var rows=[['Equipo',state.team.name],['Vista',scopeName(state.ui.scope)],[],['Jugador','Dorsal','Fundamento','Verde (ace, punto, ++)','Azul (acertada, +)','Naranja (negativa)','Rojo (error, fallo, doble negativa)','Total','Acierto %']];
+  var rows=[['Equipo',state.team.name],['Vista',scopeName(state.ui.scope)],[],[jg(0,1),'Dorsal','Fundamento','Verde (ace, punto, ++)','Azul (acertada, +)','Naranja (negativa)','Rojo (error, fallo, doble negativa)','Total','Acierto %']];
   function addRows(name,num,map){
     SKILLS.forEach(function(sk){ var c=map[sk.id], r=rate(c); rows.push([name,num,sk.name,c.pt,c.ok,c.neg,c.bad,r.total,r.pct==null?'':r.pct]); });
     var o=overall(map), ro=rate(o); rows.push([name,num,'TOTAL',o.pt,o.ok,o.neg,o.bad,ro.total,ro.pct==null?'':ro.pct]);
@@ -1326,7 +1487,7 @@ function addPlayer(){
   var num=val('np-num').trim(), name=val('np-name').trim();
   if(!num||!name){ toast('Escribe el dorsal y el nombre.'); return; }
   if(state.players.some(function(p){return p.num===num;})){ toast('Ese dorsal ya existe.'); return; }
-  if(state.players.length>=20){ toast('Máximo 20 jugadores.'); return; }
+  if(state.players.length>=20){ toast('Máximo 20 '+jg(1)+'.'); return; }
   var p={id:uid(),num:num,name:name}; state.players.push(p);
   if(!state.ui.sel) state.ui.sel=p.id;
   render();
@@ -1339,7 +1500,7 @@ function handle(act,d){
     case 'pick-set': state.ui.set=parseInt(d.set,10)||'all'; render(); window.scrollTo(0,0); return;
     case 'rec': {
       var pid=state.ui.sel, cm=curMatchObj();
-      if(!pid||!cm){ toast('Elige una jugadora primero.'); return; }
+      if(!pid||!cm){ toast('Elige '+(fem()?'una jugadora':'un jugador')+' primero.'); return; }
       if(scoreState(scoreOf(cm)).over){ toast('El partido ya ha terminado.',1800); return; }
       var tt=Date.now(); if(tt<=lastT) tt=lastT+1; lastT=tt;
       var ev={p:pid,s:d.skill,k:d.k,t:tt,set:curSetNo(cm)};
@@ -1368,9 +1529,18 @@ function handle(act,d){
     case 'add-player': addPlayer(); return;
     case 'ask': state.ui.confirm=d.key; render(); return;
     case 'theme-color': state.theme=themeOf(); state.theme.color=d.color; render(); return;
+    case 'add-team': addTeam(); return;
+    case 'news-ok': { var nw=document.getElementById('news'); if(nw) nw.remove(); newsMark(); return; }
+    case 'news-show': newsShow(true); return;
+    case 'team-use': if(switchTeam(d.id)){ state.ui.tab='reg'; render(); window.scrollTo(0,0); toast('Equipo: '+state.team.name,1800); } return;
+    case 'del-team': {
+      bkSafe('Antes de borrar un equipo');
+      state.teams=state.teams.filter(function(t){return t.id!==d.id;});
+      state.ui.confirm=null; render(); toast('Equipo borrado.',1800); return;
+    }
     case 'ml-fold': state.ui.mlFold=(state.ui.mlFold===d.key)?'':d.key; render(); return;
     case 'del-player': {
-      bkSafe('Antes de quitar a una jugadora');
+      bkSafe('Antes de quitar a '+(fem()?'una jugadora':'un jugador'));
       state.players=state.players.filter(function(p){return p.id!==d.pid;});
       state.matches.forEach(function(m){ m.events=m.events.filter(function(e){return e.p!==d.pid;}); });
       if(state.ui.sel===d.pid) state.ui.sel=state.players[0]?state.players[0].id:null;
@@ -1378,7 +1548,7 @@ function handle(act,d){
       state.ui.confirm=null; render(); return;
     }
     case 'start':
-      if(!state.players.length){ toast('Añade al menos un jugador.'); return; }
+      if(!state.players.length){ toast('Añade al menos '+(fem()?'una jugadora':'un jugador')+'.'); return; }
       state.team.name=val('ob-team').trim()||state.team.name;
       ensureMatch(); state.ui.onboarded=true; state.ui.tab='reg'; render(); return;
     case 'demo': {
@@ -1387,11 +1557,15 @@ function handle(act,d){
       state.curMatch='dm2'; state.demo=true; state.lineup=[]; state.libero=null; state.ui.sel='d4'; state.ui.statPlayer=null; state.ui.onboarded=true; state.ui.tab='team'; state.ui.scope='all'; state.ui.set='all'; lastAction=null;
       render(); window.scrollTo(0,0); return;
     }
-    case 'new-match': {
-      var rival=val('mt-rival').trim()||'Rival';
-      var m={id:uid(),rival:rival,date:val('mt-date')||todayISO(),events:[]};
-      state.matches.push(m); state.curMatch=m.id; state.ui.scope='all'; state.ui.tab='reg'; lastAction=null;
-      render(); window.scrollTo(0,0); toast('Partido creado: '+matchLabel(m),2200); return;
+    case 'new-match': state.ui.newMatch=true; state.ui.tab='reg'; render(); window.scrollTo(0,0); return;
+    case 'setup-cancel': state.ui.newMatch=false; render(); window.scrollTo(0,0); return;
+    case 'setup-go': {
+      var tm=val('su-time'), m=isBlankMatch(curMatchObj()) ? curMatchObj() : null; /* reutiliza el partido vacío si lo hay */
+      if(!m){ m={id:uid(),events:[]}; state.matches.push(m); }
+      m.rival=val('su-rival').trim().slice(0,40)||'Rival'; m.date=val('su-date')||todayISO();
+      m.time=/^\d\d:\d\d$/.test(tm)?tm:''; m.venue=val('su-venue').trim().slice(0,60); m.setup=true;
+      state.curMatch=m.id; state.ui.newMatch=false; state.ui.scope='all'; state.ui.tab='reg'; lastAction=null;
+      render(); window.scrollTo(0,0); toast('A registrar: '+matchLabel(m),2200); return;
     }
     case 'set-cur': state.curMatch=d.id; lastAction=lastOf(curMatchObj()); state.ui.tab='reg'; render(); window.scrollTo(0,0); return;
     case 'del-match': {
@@ -1464,12 +1638,18 @@ document.addEventListener('click',function(e){
   var b=e.target.closest('[data-act]'); if(!b) return;
   handle(b.dataset.act,b.dataset);
 });
+document.addEventListener('toggle',function(e){
+  var d=e.target; if(!d||!d.dataset||!d.dataset.fold) return;
+  if(!state.ui.folds) state.ui.folds={};
+  if(!!state.ui.folds[d.dataset.fold]!==d.open){ state.ui.folds[d.dataset.fold]=d.open; persist(); }
+},true);
 document.addEventListener('change',function(e){
   var el=e.target; if(!el||!el.dataset) return;
   if(el.dataset.change==='scope'){ state.ui.scope=el.value; state.ui.set='all'; render(); }
   else if(el.dataset.change==='savefmt'){ state.ui.saveFmt=el.value==='txt'?'txt':'xlsx'; persist(); render(); }
   else if(el.dataset.change==='theme-mode'){ state.theme=themeOf(); state.theme.mode=el.value; render(); }
   else if(el.dataset.change==='autorival'){ state.autoRival=el.value!=='0'; render(); }
+  else if(el.dataset.change==='team-switch'){ if(switchTeam(el.value)){ render(); window.scrollTo(0,0); toast('Equipo: '+state.team.name,1800); } }
   else if(el.dataset.change==='regbyset'){ state.regBySet=el.value==='1'; render(); }
   else if(el.dataset.change==='set'){ state.ui.set=el.value==='all'?'all':parseInt(el.value,10)||'all'; render(); }
   else if(el.dataset.change==='bo'){ var cmb=curMatchObj(); if(cmb){ scoreOf(cmb).bo=el.value==='3'?3:5; render(); } }
@@ -1490,9 +1670,14 @@ document.addEventListener('change',function(e){
 });
 document.addEventListener('keydown',function(e){
   if(e.key==='Enter' && e.target && e.target.id==='np-name') addPlayer();
+  if(e.key==='Enter' && e.target && e.target.id==='nt-name') addTeam();
+  if(e.key==='Escape' && document.getElementById('news')) handle('news-ok',{});
 });
 
 loadSaved();
+/* Primera vez con una versión nueva: copia automática de los datos tal como estaban, antes de cualquier cambio. */
+var versionBk=state.ui.onboarded && !state.demo && newsSeen()<NOVEDADES[0].v;
+if(versionBk) bkSafe('Antes de la versión '+NOVEDADES[0].v);
 (function migrate(){
   var n=0; state.matches.forEach(function(m){ n+=m.events.filter(function(e){return !skillById(e.s) || (e.s==='defensa'&&e.k==='pt');}).length; });
   if(!n) return;
@@ -1503,6 +1688,7 @@ loadSaved();
 /* La barra "Deshacer" sobrevive a una recarga: se recupera la última jugada guardada del partido en juego. */
 (function restoreLast(){ lastAction=lastOf(curMatchObj()); })();
 render();
+newsOnStart();
 bkRefresh().then(refreshBackupView);
 nativeFirstRun();
 </script>
