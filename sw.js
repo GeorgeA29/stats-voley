@@ -1,6 +1,6 @@
 /* Stats de Vóley · funciona sin internet y se actualiza sola.
    La página se pide primero a internet (si hay), y si no hay conexión se usa la copia guardada. */
-var VERSION='v13'; // huella: 424c1575b002 (la pone herramientas/publicar-web.ps1)
+var VERSION='v14'; // huella: d509ae8456f7 (la pone herramientas/publicar-web.ps1)
 var CACHE='stats-voley-'+VERSION;
 var FILES=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "fonts/barlow-condensed-latin-600-normal.woff2", "fonts/barlow-condensed-latin-700-normal.woff2", "fonts/barlow-condensed-latin-800-normal.woff2", "fonts/barlow-latin-400-normal.woff2", "fonts/barlow-latin-500-normal.woff2", "fonts/barlow-latin-600-normal.woff2"];
 self.addEventListener('install',function(e){

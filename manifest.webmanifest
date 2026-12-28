@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Stats de Vóley",
-  "short_name": "Stats Vóley",
+  "name": "Datapocket",
+  "short_name": "Datapocket",
   "description": "Registra saques, recepciones, ataques, bloqueos y defensas y mira las estadísticas de cada jugadora y del equipo.",
   "lang": "es",
   "start_url": "./",
