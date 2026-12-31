@@ -9,9 +9,25 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Datapocket">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Datapocket</title>
+<title>Datapocket · Estadísticas de vóley gratis en el móvil</title>
+<meta name="description" content="App gratis para llevar las estadísticas de tu equipo de vóley desde el móvil: saque, recepción, ataque, bloqueo y defensa. Sin registro y sin internet.">
+<link rel="canonical" href="https://georgea29.github.io/stats-voley/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Datapocket">
+<meta property="og:locale" content="es_ES">
+<meta property="og:url" content="https://georgea29.github.io/stats-voley/">
+<meta property="og:title" content="Datapocket · Estadísticas de vóley en el bolsillo">
+<meta property="og:description" content="Registra cada acción con un toque y mira quién brilla y qué entrenar. Gratis, sin registro y sin internet.">
+<meta property="og:image" content="https://georgea29.github.io/stats-voley/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Datapocket: estadísticas de vóley en el móvil">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Datapocket","url":"https://georgea29.github.io/stats-voley/","description":"App gratis para llevar las estadísticas de un equipo de vóley desde el móvil.","applicationCategory":"SportsApplication","operatingSystem":"Android, iOS, web","inLanguage":"es","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
+</script>
 <style>
 :root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
 body{margin:0;font:14px system-ui,sans-serif;}
@@ -44,20 +60,22 @@ img{max-width:100%;}
     --neg-bg:#FEF0D4;
     --lib:#8B5CF6;
     --lib-bg:#EDE4FF;
-    --bad:#EF4444;
+    --bad:#EF4444;--danger:#D92D2D;--danger-ink:#FFFFFF;
+    /* Los mismos colores, más oscuros, para números y letras sobre su fondo claro (contraste 4,5 o más). */
+    --pt-tx:#0B7443;--ok-tx:#1F55D6;--neg-tx:#985200;--bad-tx:#C22121;--lib-tx:#6D3FE0;--lib-on:#FFFFFF;
     --bad-bg:#FDE4E4;
     --shadow:0 1px 2px rgba(11,27,58,.06),0 4px 14px rgba(11,27,58,.06);
   }
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]){
       --bg:#0A1226;--surface:#121C36;--surface2:#1A2745;--ink:#F1F5FF;--muted:#93A3C4;--line:#24335A;
-      --pt:#2BD184;--pt-bg:#0E3A2A;--ok:#6B9BFF;--ok-bg:#16295A;--neg:#FFB020;--neg-bg:#4A3510;--lib:#B794FF;--lib-bg:#2E1F5C;--bad:#FF6B6B;--bad-bg:#4A1A22;
+      --pt:#2BD184;--pt-bg:#0E3A2A;--ok:#6B9BFF;--ok-bg:#16295A;--neg:#FFB020;--neg-bg:#4A3510;--lib:#B794FF;--lib-bg:#2E1F5C;--bad:#FF6B6B;--danger:#FF6B6B;--danger-ink:#2B0000;--pt-tx:var(--pt);--ok-tx:var(--ok);--neg-tx:var(--neg);--bad-tx:var(--bad);--lib-tx:var(--lib);--lib-on:#1E0E45;--bad-bg:#4A1A22;
       --shadow:none;color-scheme:dark;
     }
   }
   :root[data-theme="dark"]{
     --bg:#0A1226;--surface:#121C36;--surface2:#1A2745;--ink:#F1F5FF;--muted:#93A3C4;--line:#24335A;
-    --pt:#2BD184;--pt-bg:#0E3A2A;--ok:#6B9BFF;--ok-bg:#16295A;--neg:#FFB020;--neg-bg:#4A3510;--lib:#B794FF;--lib-bg:#2E1F5C;--bad:#FF6B6B;--bad-bg:#4A1A22;
+    --pt:#2BD184;--pt-bg:#0E3A2A;--ok:#6B9BFF;--ok-bg:#16295A;--neg:#FFB020;--neg-bg:#4A3510;--lib:#B794FF;--lib-bg:#2E1F5C;--bad:#FF6B6B;--danger:#FF6B6B;--danger-ink:#2B0000;--pt-tx:var(--pt);--ok-tx:var(--ok);--neg-tx:var(--neg);--bad-tx:var(--bad);--lib-tx:var(--lib);--lib-on:#1E0E45;--bad-bg:#4A1A22;
     --shadow:none;color-scheme:dark;
   }
   *{box-sizing:border-box;}
@@ -81,7 +99,19 @@ img{max-width:100%;}
   .btn{background:var(--surface2);color:var(--ink);border-radius:12px;padding:13px 14px;font-size:15px;font-weight:600;width:100%;}
   .btn:active{transform:scale(.98);}
   .btn.brand{background:var(--brand);color:var(--brand-ink);}
-  .btn.danger{background:var(--bad);color:#fff;}
+  .btn.danger{background:var(--danger);color:var(--danger-ink);}
+  input[aria-invalid=true]{border-color:var(--danger);}
+  .ferr{color:var(--ink);font-size:14px;font-weight:600;line-height:1.35;margin:-4px 0 12px;padding:8px 10px;background:var(--bad-bg);border-radius:10px;}
+  .obhead{display:flex;gap:14px;align-items:center;margin-bottom:14px;}
+  .obhead img{width:60px;height:60px;border-radius:14px;flex:none;}
+  .obhead h1{font-family:var(--font-display);font-weight:800;font-size:34px;line-height:1;text-transform:uppercase;}
+  .obhead p{font-size:15px;line-height:1.35;color:var(--muted);margin-top:4px;}
+  .obcta{margin-bottom:18px;}
+  .obcta .btn{font-size:17px;padding:16px 14px;}
+  .obcta .note{text-align:center;margin-top:8px;}
+  .legal{display:flex;justify-content:center;flex-wrap:wrap;gap:0 18px;margin-top:6px;}
+  .legal a{color:var(--muted);font-size:13px;padding:12px 4px;text-decoration:underline;text-underline-offset:3px;}
+  a:focus-visible,summary:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:4px;}
   .btn.ghost{background:transparent;border:2px solid var(--line);}
   .btn.small{padding:8px 12px;font-size:13px;width:auto;}
   .note{font-size:13px;color:var(--muted);line-height:1.45;}
@@ -101,8 +131,8 @@ img{max-width:100%;}
   .lineup{grid-template-rows:repeat(7,minmax(0,1fr));}
   .rskills{grid-template-rows:repeat(5,minmax(0,1fr)) auto auto;}
   .slot.lib{border-color:var(--lib);}
-  .libtag{position:absolute;right:7px;bottom:5px;font-size:9px;font-weight:800;letter-spacing:.06em;color:var(--lib);text-transform:uppercase;pointer-events:none;}
-  .slot.libempty{background:transparent;box-shadow:none;border:2px dashed var(--lib);display:flex;align-items:center;justify-content:center;color:var(--lib);font-weight:700;font-size:13px;}
+  .libtag{position:absolute;right:7px;bottom:5px;font-size:9px;font-weight:800;letter-spacing:.06em;color:var(--lib-tx);text-transform:uppercase;pointer-events:none;}
+  .slot.libempty{background:transparent;box-shadow:none;border:2px dashed var(--lib);display:flex;align-items:center;justify-content:center;color:var(--lib-tx);font-weight:700;font-size:13px;}
   .slot.libempty .swapwrap{inset:0;top:0;right:0;width:100%;height:100%;border-radius:11px;}
   .score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;}
   .sbtn{background:var(--surface);border-radius:14px;box-shadow:var(--shadow);padding:3px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:50px;min-width:0;}
@@ -128,7 +158,7 @@ img{max-width:100%;}
   .slot.vacant{opacity:.35;}
   .slot.sel{border-color:var(--brand);}
   .slot.sel .jersey{background:var(--brand);color:var(--brand-ink);}
-  .slot.lib .jersey,.slot.lib.sel .jersey{background:var(--lib);color:#fff;}
+  .slot.lib .jersey,.slot.lib.sel .jersey{background:var(--lib-tx);color:var(--lib-on);}
   .slot.lib.sel{border-color:var(--lib);background:var(--lib-bg);}
   .pickbtn{position:absolute;inset:0;width:100%;background:none;border-radius:11px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:0 8px;text-align:left;}
   .pickbtn .jersey{width:28px;height:28px;font-size:16px;}
@@ -196,10 +226,10 @@ img{max-width:100%;}
   .outs.n4{grid-template-columns:repeat(4,1fr);}
   .out{border-radius:14px;min-height:68px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-weight:600;font-size:14px;}
   .out .c{font-family:var(--font-display);font-weight:800;font-size:28px;line-height:1;font-variant-numeric:tabular-nums;}
-  .out.pt{background:var(--pt-bg);color:var(--pt);}
-  .out.ok{background:var(--ok-bg);color:var(--ok);}
-  .out.neg{background:var(--neg-bg);color:var(--neg);}
-  .out.bad{background:var(--bad-bg);color:var(--bad);}
+  .out.pt{background:var(--pt-bg);color:var(--pt-tx);}
+  .out.ok{background:var(--ok-bg);color:var(--ok-tx);}
+  .out.neg{background:var(--neg-bg);color:var(--neg-tx);}
+  .out.bad{background:var(--bad-bg);color:var(--bad-tx);}
   .out:active{transform:scale(.94);}
   .out:disabled{opacity:.3;cursor:not-allowed;transform:none;}
   .endbar{background:var(--surface);border-left:4px solid var(--brand);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13px;color:var(--muted);box-shadow:var(--shadow);}
@@ -451,14 +481,15 @@ if(!(window.claude && window.claude.use)){
 </script>
 
 
-<div class="app" id="app"></div>
-<nav class="nav" id="nav" hidden><div class="in">
-  <button type="button" data-act="tab" data-tab="reg"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span>Registrar</button>
-  <button type="button" data-act="tab" data-tab="team"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span>Partidos</button>
-  <button type="button" data-act="tab" data-tab="more"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></span>Más</button>
+<noscript><p style="padding:24px;text-align:center;">Datapocket necesita JavaScript para funcionar. Actívalo en tu navegador y recarga la página.</p></noscript>
+<main class="app" id="app"></main>
+<nav class="nav" id="nav" aria-label="Secciones" hidden><div class="in">
+  <button type="button" data-act="tab" data-tab="reg"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span>Registrar</button>
+  <button type="button" data-act="tab" data-tab="team"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span>Partidos</button>
+  <button type="button" data-act="tab" data-tab="more"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></span>Más</button>
 </div></nav>
 <div class="shv" id="shv" role="dialog" aria-modal="true" aria-label="Compartir imagen" hidden></div>
-<div class="toast" id="toast" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script>
 /*LOGIC_START*/
@@ -602,7 +633,7 @@ function setupHTML(m){
   return headHTML(m?'Datos del partido':'Nuevo partido',true)
     +'<div class="card"><h2>¿Contra quién jugáis?</h2>'
     +'<label class="lbl" for="su-rival">Rival</label><input type="text" id="su-rival" list="dl-rival" maxlength="40" autocomplete="off" placeholder="Ej. CV Alameda" value="'+esc(m&&m.rival!=='Rival'?m.rival:'')+'">'+dl('dl-rival',rivals)
-    +'<div class="two"><div><label class="lbl" for="su-date">Día</label><input type="date" id="su-date" value="'+esc((m&&m.date)||todayISO())+'"></div>'
+    +'<div class="two" id="su-row"><div><label class="lbl" for="su-date">Día</label><input type="date" id="su-date" value="'+esc((m&&m.date)||todayISO())+'"></div>'
     +'<div><label class="lbl" for="su-time">Hora</label><input type="time" id="su-time" value="'+esc((m&&m.time)||'')+'"></div></div>'
     +'<label class="lbl" for="su-venue">Pabellón</label><input type="text" id="su-venue" list="dl-venue" maxlength="60" autocomplete="off" placeholder="Ej. Pabellón Municipal" value="'+esc((m&&m.venue)||'')+'">'+dl('dl-venue',venues)
     +'<button type="button" class="btn brand" data-act="setup-go">Empezar a registrar</button>'
@@ -892,19 +923,22 @@ function skillsCard(m,team){
   }).join('')+'</div>';
 }
 
+function legalHTML(){ return '<div class="legal"><a href="privacidad.html">Privacidad</a><a href="condiciones.html">Condiciones de uso</a></div>'; }
+/* Un solo botón principal: probar el ejemplo y, en cuanto hay alguien en la plantilla, empezar con ese equipo. */
 function renderOnboarding(){
-  var ps=sortedPlayers();
-  return '<div class="head"><div><h1>Datapocket</h1><div class="sub">Estadísticas de vóley. Registra cada acción con un toque y mira las estadísticas de cada '+jg(0)+' y del equipo.</div></div></div>'
-    +'<div class="card"><h2>Tu equipo</h2>'
-    +'<label class="lbl" for="ob-team">Nombre del equipo</label><input type="text" id="ob-team" value="'+esc(state.team.name==='Mi equipo'?'':state.team.name)+'" placeholder="Ej. Vóley Club Norte" data-change="team-name">'
+  var ps=sortedPlayers(), own=ps.length>0;
+  var demo='<button type="button" class="btn '+(own?'ghost':'brand')+'" data-act="demo">Probar con un equipo de ejemplo</button>';
+  return '<div class="obhead"><img src="icon-192.png" width="60" height="60" alt=""><div><h1>Datapocket</h1><p>Las estadísticas de tu equipo de vóley, con un toque por jugada.</p></div></div>'
+    +(own?'':'<div class="obcta">'+demo+'<p class="note">Gratis y sin registro. Entras con partidos ya rellenos.</p></div>')
+    +'<div class="card"><h2>'+(own?'Tu equipo':'O crea tu equipo')+'</h2>'
+    +'<label class="lbl" for="ob-team">Nombre del equipo</label><input type="text" id="ob-team" maxlength="40" autocomplete="off" value="'+esc(state.team.name==='Mi equipo'?'':state.team.name)+'" placeholder="Ej. Vóley Club Norte" data-change="team-name">'
     +'<span class="lbl">'+jg(1,1)+'</span>'
-    +'<div class="row"><input type="text" id="np-num" inputmode="numeric" maxlength="2" placeholder="Nº" aria-label="Dorsal" style="max-width:76px;flex:0 0 76px;"><input type="text" id="np-name" placeholder="Nombre" aria-label="Nombre"></div>'
+    +'<div class="row" id="np-row"><input type="text" id="np-num" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="Nº" aria-label="Dorsal" style="max-width:76px;flex:0 0 76px;"><input type="text" id="np-name" maxlength="30" autocomplete="off" placeholder="Nombre" aria-label="Nombre"></div>'
     +'<button type="button" class="btn ghost" data-act="add-player" style="margin-bottom:10px;">Añadir '+jg(0)+'</button>'
     +ps.map(function(p){ return '<div class="mrow"><div class="jersey">'+esc(p.num)+'</div><div class="t">'+esc(p.name)+'</div><button type="button" class="btn small ghost" data-act="del-player" data-pid="'+esc(p.id)+'" aria-label="Quitar a '+esc(p.name)+'">Quitar</button></div>'; }).join('')
+    +(own?'<div class="sp8"></div><button type="button" class="btn brand" data-act="start">Empezar a registrar</button><div class="sp8"></div>'+demo:'')
     +'</div>'
-    +'<button type="button" class="btn brand" data-act="start">Empezar a registrar</button><div style="height:10px"></div>'
-    +'<button type="button" class="btn ghost" data-act="demo">Probar con un equipo de ejemplo</button>'
-    +'<div style="height:14px"></div>'+backupCard(true);
+    +backupCard(true)+legalHTML();
 }
 
 function renderReg(){
@@ -1034,8 +1068,8 @@ function switchTeam(id){
 }
 function addTeam(){
   var name=val('nt-name').trim().slice(0,40);
-  if(!name){ toast('Escribe el nombre del equipo.'); return; }
-  if(allTeams().some(function(t){return t.team.name.toLowerCase()===name.toLowerCase();})){ toast('Ya hay un equipo con ese nombre.'); return; }
+  if(!name){ fieldErr('nt-name','nt-row','Escribe el nombre del equipo.'); return; }
+  if(allTeams().some(function(t){return t.team.name.toLowerCase()===name.toLowerCase();})){ fieldErr('nt-name','nt-row','Ya hay un equipo con ese nombre.'); return; }
   var used=allTeams().map(function(t){return t.color;}), free=THEME_COLORS.filter(function(c){return used.indexOf(c.id)<0;})[0];
   state.teams.push(packTeam());
   unpackTeam({id:uid(),team:{name:name},players:[],lineup:[],libero:null,matches:[],curMatch:null,color:free?free.id:themeOf().color});
@@ -1049,7 +1083,7 @@ function teamsCard(){
       return '<div class="mrow"><i class="tdot" style="background:'+(col?col.c:'var(--brand)')+'"></i><div class="t">'+esc(t.team.name)+'<small>'+t.players.length+' '+jg(1,0,t.team.name)+' · '+t.matches.length+' partidos</small></div><div class="acts">'
         +(cur?'<span class="tag">En uso</span>':'<button type="button" class="btn small" data-act="team-use" data-id="'+esc(t.id)+'">Usar</button>'+confirmBtn('dt-'+t.id,'Borrar','Sí, borrar','del-team','data-id="'+esc(t.id)+'"'))+'</div></div>';
     }).join('')
-    +'<div class="addrow one" style="margin-top:10px;"><input type="text" id="nt-name" maxlength="40" placeholder="Nombre del nuevo equipo" aria-label="Nombre del nuevo equipo"><button type="button" class="btn brand" data-act="add-team" aria-label="Crear equipo">+</button></div>'
+    +'<div class="addrow one" id="nt-row" style="margin-top:10px;"><input type="text" id="nt-name" maxlength="40" placeholder="Nombre del nuevo equipo" aria-label="Nombre del nuevo equipo"><button type="button" class="btn brand" data-act="add-team" aria-label="Crear equipo">+</button></div>'
     +'<p class="note" style="margin-top:8px;">Cada equipo tiene su plantilla, partidos, estadísticas y color. '+(state.teams.length?'Para cambiar de equipo, toca su nombre arriba del todo.':'Con 2 equipos o más, el nombre de arriba sirve para cambiar de equipo.')+'</p></div>';
 }
 /* Tarjeta plegable de Más: se recuerda si estaba abierta (state.ui.folds). */
@@ -1063,8 +1097,8 @@ function renderMore(){
   var ps=sortedPlayers(), cm=curMatchObj();
   var matches=state.matches.slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
   var bo=cm?scoreState(cm.score).bo:5, b='<b style="color:var(--ink)">';
-  var plantilla='<label class="lbl" for="team-name">Nombre del equipo</label><input type="text" id="team-name" value="'+esc(state.team.name)+'" data-change="team-name">'
-    +'<div class="addrow"><input type="text" id="np-num" inputmode="numeric" maxlength="2" placeholder="Nº" aria-label="Dorsal"><input type="text" id="np-name" placeholder="Nombre" aria-label="Nombre"><button type="button" class="btn brand" data-act="add-player" aria-label="Añadir '+jg(0)+'">+</button></div>'
+  var plantilla='<label class="lbl" for="team-name">Nombre del equipo</label><input type="text" id="team-name" maxlength="40" autocomplete="off" value="'+esc(state.team.name)+'" data-change="team-name">'
+    +'<div class="addrow" id="np-row"><input type="text" id="np-num" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="Nº" aria-label="Dorsal"><input type="text" id="np-name" maxlength="30" autocomplete="off" placeholder="Nombre" aria-label="Nombre"><button type="button" class="btn brand" data-act="add-player" aria-label="Añadir '+jg(0)+'">+</button></div>'
     +ps.map(function(p){
       var asking=state.ui.confirm==='dp-'+p.id;
       return '<div class="mrow"><div class="jersey">'+esc(p.num)+'</div><div class="t">'+esc(p.name)+(asking?'<small>Se borrarán también sus jugadas</small>':'')+'</div><div class="acts">'
@@ -1099,17 +1133,17 @@ function renderMore(){
     +foldCard('ayuda','Ayuda','Novedades y cómo se calcula',
       '<button type="button" class="btn ghost" data-act="news-show" style="margin-bottom:12px;">Novedades de la versión '+NOVEDADES[0].v+'</button>'
       +'<h3 class="subh">Cómo se calcula</h3><p class="note">'+b+'Acierto %</b> = (puntos + jugadas acertadas) ÷ jugadas totales.<br>'+b+'Puntos directos</b> = aces + puntos de ataque + puntos de bloqueo.<br>'+b+'Errores</b> = todas las jugadas falladas de cualquier fundamento.<br>En recepción, la doble positiva (++, verde) y la positiva (+, azul) cuentan como acertadas; en defensa, la positiva (+, azul). La negativa (naranja) cuenta como jugada no acertada pero no como error; el fallo, la doble negativa o el error (rojo) cuentan como error. En el saque, el negativo (naranja) tampoco es error.<br>'+b+'Marcador</b>: los aces, puntos de ataque y puntos de bloqueo suman solos un punto a tu equipo; tus errores (rojo) suman solos un punto al rival, salvo que lo desactives. Los demás puntos del rival se suman a mano en Registrar. El set es a 25 puntos (el decisivo a 15) con 2 de ventaja.<br>'+b+'Sets</b>: cada jugada se guarda con el set del marcador en ese momento. Si llevas el marcador, en Partidos puedes ver las estadísticas set a set.<br>'+b+'Side-out</b> = % de puntos que ganáis cuando saca el rival. '+b+'Break-point</b> = % de puntos que ganáis cuando sacáis '+vos()+'. Saca el equipo que ganó el punto anterior; el primer punto de cada set no se cuenta porque no se sabe quién sacó.<br>'+b+'Tiempos muertos</b>: se guardan con el marcador del momento (máximo 2 por equipo y set). En Partidos se ve si se ganó el primer punto después y cómo fueron los 5 puntos siguientes del set.</p>')
-    +foldCard('borrar','Empezar de cero','Borrar todos los datos de este móvil','<p class="note" style="margin-bottom:10px;">Borra '+(state.teams.length?'todos los equipos':'el equipo')+', los partidos y todas las estadísticas de este dispositivo.'+(state.demo?'':' Antes se guarda una copia automática por si te arrepientes.')+'</p>'+(state.ui.confirm==='reset'?'<button type="button" class="btn danger" data-act="reset-yes">Sí, borrar todo</button>':'<button type="button" class="btn ghost" data-act="ask" data-key="reset">Borrar todo</button>')+'');
+    +foldCard('borrar','Empezar de cero','Borrar todos los datos de este móvil','<p class="note" style="margin-bottom:10px;">Borra '+(state.teams.length?'todos los equipos':'el equipo')+', los partidos y todas las estadísticas de este dispositivo.'+(state.demo?'':' Antes se guarda una copia automática por si te arrepientes.')+'</p>'+(state.ui.confirm==='reset'?'<button type="button" class="btn danger" data-act="reset-yes">Sí, borrar todo</button>':'<button type="button" class="btn ghost" data-act="ask" data-key="reset">Borrar todo</button>')+'')+legalHTML();
 }
 
 /* Apariencia: modo claro/oscuro y color principal del equipo (solo de este dispositivo). */
 var THEME_COLORS=[
   {id:'amarillo',name:'Amarillo',c:'#FFC928',ink:'#3A2A00'},
   {id:'turquesa',name:'Turquesa',c:'#14C2C2',ink:'#003838'},
-  {id:'rosa',name:'Rosa',c:'#FF4FA3',ink:'#FFFFFF'},
+  {id:'rosa',name:'Rosa',c:'#FF4FA3',ink:'#3D0022'},
   {id:'celeste',name:'Celeste',c:'#38BDF8',ink:'#03263A'},
   {id:'verde',name:'Verde',c:'#15803D',ink:'#FFFFFF'},
-  {id:'naranja',name:'Naranja',c:'#EA580C',ink:'#FFFFFF'},
+  {id:'naranja',name:'Naranja',c:'#EA580C',ink:'#2B0E00'},
   {id:'granate',name:'Granate',c:'#B4234A',ink:'#FFFFFF'}
 ];
 function themeOf(){ var t=state.theme||{}; return {mode:(t.mode==='light'||t.mode==='dark')?t.mode:'auto',color:THEME_COLORS.some(function(x){return x.id===t.color;})?t.color:'amarillo'}; }
@@ -1135,9 +1169,14 @@ function themeCard(){
    La primera vez que se abre la app con esa versión sale un aviso con los cambios.
    Se guarda aparte del resto de datos para que "Borrar todo" no lo vuelva a enseñar. */
 var NOVEDADES=[
+  {v:15, cambios:[
+    ['Icono nuevo','El icono de la app es ahora un balón que asoma de un bolsillo. Tus equipos, partidos y estadísticas siguen igual.'],
+    ['Inicio más claro','La primera pantalla tiene un solo botón principal, los avisos salen junto al campo que hay que corregir y se leen mejor los colores rosa y naranja.'],
+    ['Privacidad y seguridad','En Más tienes la página de privacidad y las condiciones de uso. Además, al restaurar una copia la app comprueba mejor el archivo.']
+  ]},
   {v:14, cambios:[
     ['Nuevo nombre: Datapocket','La app se llama ahora Datapocket. Es la misma de siempre: tus equipos, partidos y estadísticas siguen igual, y las copias que ya tenías guardadas se pueden restaurar.'],
-    ['Compartir como imagen','En Partidos puedes crear una imagen con el resumen del partido, de la temporada o de cada persona del equipo, para mandarla por WhatsApp o guardarla.'],,
+    ['Compartir como imagen','En Partidos puedes crear una imagen con el resumen del partido, de la temporada o de cada persona del equipo, para mandarla por WhatsApp o guardarla.'],
     ['Nueva entrada','Al abrir la app sale una animación corta: el balón cae en el bolsillo y de ahí sale la app. Si tienes prisa, toca la pantalla y te la saltas. Con «reducir movimiento» no sale.'],
     ['Confeti al ganar','Cuando tu equipo gana el partido, cae confeti con el color del equipo. Si tienes activado «reducir movimiento» en el móvil, no sale.'],
     ['Arreglos','Guardar las estadísticas en Excel vuelve a funcionar (en la versión anterior fallaba). En los equipos masculinos, los textos de side-out, break-point y tiempos muertos ya dicen «vosotros».']
@@ -1299,14 +1338,16 @@ try{
 }catch(e){}
 
 /* Copia completa: el equipo en uso más los demás (d.teams). Las copias antiguas solo traen uno. */
+/* Los identificadores acaban dentro del HTML: de un archivo solo se aceptan los que puede crear la app. */
+function safeId(x){ return typeof x==='string' && /^[A-Za-z0-9_-]{1,40}$/.test(x); }
 function cleanData(d){
   if(!d||typeof d!=='object') return null;
   var main=cleanTeam(d), seen={}, teams=[];
-  main.teamId=typeof d.teamId==='string'?d.teamId:uid(); seen[main.teamId]=1;
+  main.teamId=safeId(d.teamId)?d.teamId:uid(); seen[main.teamId]=1;
   main.color=validColor(d.color);
   (Array.isArray(d.teams)?d.teams:[]).slice(0,30).forEach(function(t){
     if(!t||typeof t!=='object') return;
-    var c=cleanTeam(t); c.id=(typeof t.id==='string'&&!seen[t.id])?t.id:uid(); seen[c.id]=1; c.color=validColor(t.color); teams.push(c);
+    var c=cleanTeam(t); c.id=(safeId(t.id)&&!seen[t.id])?t.id:uid(); seen[c.id]=1; c.color=validColor(t.color); teams.push(c);
   });
   main.teams=teams;
   return hasBackupData(main)||teams.length ? main : null;
@@ -1315,12 +1356,12 @@ function validColor(c){ return THEME_COLORS.some(function(x){return x.id===c;})?
 function cleanTeam(d){
   var ids={}, players=[], mids={}, matches=[];
   (Array.isArray(d.players)?d.players:[]).forEach(function(p){
-    if(p && typeof p.id==='string' && typeof p.num==='string' && typeof p.name==='string' && !ids[p.id]){
+    if(p && safeId(p.id) && typeof p.num==='string' && typeof p.name==='string' && !ids[p.id]){
       ids[p.id]=1; players.push({id:p.id,num:p.num.slice(0,3),name:p.name.slice(0,40)});
     }
   });
   (Array.isArray(d.matches)?d.matches:[]).forEach(function(m){
-    if(!m || typeof m.id!=='string' || mids[m.id]) return;
+    if(!m || !safeId(m.id) || mids[m.id]) return;
     mids[m.id]=1;
     var ev=[];
     (Array.isArray(m.events)?m.events:[]).forEach(function(e){
@@ -1425,7 +1466,7 @@ function backupInner(ob){
   }
   if(BK.ok && BK.list.length){
     if(ob){
-      h+='<div style="margin-top:12px;"><span class="lbl">Copias automáticas de este móvil</span>'+snapRows(BK.list.slice(0,3),false)+'</div>';
+      h+='<div style="margin-top:12px;"><span class="lbl">Copias automáticas de este móvil</span>'+snapRows(BK.list.slice(0,3),false)+'<div class="sp8"></div>'+confirmBtn('bkclear','Borrar copias automáticas','Sí, borrar todas','snaps-clear','')+'</div>';
     } else {
       h+='<div class="sp8"></div><button type="button" class="btn ghost" data-act="snap-toggle">'+(state.ui.showSnaps?'Ocultar':'Ver')+' copias automáticas ('+BK.list.length+')</button>';
       if(state.ui.showSnaps) h+='<div style="margin-top:8px;">'+snapRows(BK.list,true)
@@ -1600,14 +1641,14 @@ function statsSheets(R){
   sheets.push({name:'Por '+jg(0),rows:wide,bold:[0],freeze:1,widths:[8,18,10,10,14,9,10,12,10,10,10]});
   sheets.push({name:'Detalle '+jg(1),rows:pl,bold:plBold,freeze:1,widths:[8,18,13,8,8,9,8,8,10]});
 
-  var jug=[['Nº','Hora'].concat(R.isAll?['Partido']:[]).concat(['Set','Dorsal',jg(0,1),'Fundamento','Resultado'])], i=0;
+  var filas=[['Nº','Hora'].concat(R.isAll?['Partido']:[]).concat(['Set','Dorsal',jg(0,1),'Fundamento','Resultado'])], i=0;
   var src=R.isAll?state.matches:[R.m];
   src.forEach(function(mm){ if(!mm) return; mm.events.forEach(function(e){
     if(R.set && e.set!==R.set) return;
     var p=player(e.p), d=new Date(e.t), num=p?parseInt(p.num,10):'';
-    i++; jug.push([i,(e.t&&!isNaN(d))?pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds()):''].concat(R.isAll?[matchLabel(mm)]:[]).concat([e.set||'',isNaN(num)?(p?p.num:''):num,p?p.name:'',(skillById(e.s)||{name:e.s}).name,outLabel(e.s,e.k)]));
+    i++; filas.push([i,(e.t&&!isNaN(d))?pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds()):''].concat(R.isAll?[matchLabel(mm)]:[]).concat([e.set||'',isNaN(num)?(p?p.num:''):num,p?p.name:'',(skillById(e.s)||{name:e.s}).name,outLabel(e.s,e.k)]));
   }); });
-  sheets.push({name:'Jugadas',rows:jug,bold:[0],freeze:1,widths:R.isAll?[7,10,26,6,8,18,13,16]:[7,10,6,8,18,13,16]});
+  sheets.push({name:'Jugadas',rows:filas,bold:[0],freeze:1,widths:R.isAll?[7,10,26,6,8,18,13,16]:[7,10,6,8,18,13,16]});
   return sheets;
 }
 function statsText(R){
@@ -1839,10 +1880,26 @@ function val(id){ var el=document.getElementById(id); return el?el.value:''; }
 function ensureMatch(){
   if(!curMatchObj()){ var m={id:uid(),rival:'Rival',date:todayISO(),events:[]}; state.matches.push(m); state.curMatch=m.id; }
 }
+/* Aviso junto al campo (además de marcarlo): dice qué falta y se quita al escribir. */
+function fieldErr(id,rowId,msg){
+  fieldOk();
+  var el=document.getElementById(id), row=document.getElementById(rowId)||el; if(!el) return;
+  var p=document.createElement('p'); p.className='ferr'; p.id='ferr'; p.setAttribute('role','alert'); p.textContent=msg;
+  row.insertAdjacentElement('afterend',p); el.setAttribute('aria-invalid','true'); el.setAttribute('aria-describedby','ferr'); el.focus();
+}
+function fieldOk(){
+  var p=document.getElementById('ferr'); if(p) p.remove();
+  Array.prototype.forEach.call(document.querySelectorAll('[aria-invalid]'),function(x){ x.removeAttribute('aria-invalid'); x.removeAttribute('aria-describedby'); });
+}
+document.addEventListener('input',function(e){ if(e.target && e.target.getAttribute && e.target.getAttribute('aria-invalid')) fieldOk(); });
 function addPlayer(){
-  var num=val('np-num').trim(), name=val('np-name').trim();
-  if(!num||!name){ toast('Escribe el dorsal y el nombre.'); return; }
-  if(state.players.some(function(p){return p.num===num;})){ toast('Ese dorsal ya existe.'); return; }
+  var num=val('np-num').trim(), name=val('np-name').trim().replace(/\s+/g,' ').slice(0,30);
+  if(!num){ fieldErr('np-num','np-row','Falta el dorsal.'); return; }
+  if(!/^\d{1,2}$/.test(num) || +num<1){ fieldErr('np-num','np-row','El dorsal tiene que ser un número del 1 al 99.'); return; }
+  num=String(+num);
+  var dup=state.players.find(function(p){return +p.num===+num;});
+  if(dup){ fieldErr('np-num','np-row','El '+num+' ya lo lleva '+dup.name+'.'); return; }
+  if(!name){ fieldErr('np-name','np-row','Falta el nombre.'); return; }
   if(state.players.length>=20){ toast('Máximo 20 '+jg(1)+'.'); return; }
   var p={id:uid(),num:num,name:name}; state.players.push(p);
   if(!state.ui.sel) state.ui.sel=p.id;
@@ -1916,6 +1973,7 @@ function handle(act,d){
     case 'new-match': state.ui.newMatch=true; state.ui.tab='reg'; render(); window.scrollTo(0,0); return;
     case 'setup-cancel': state.ui.newMatch=false; render(); window.scrollTo(0,0); return;
     case 'setup-go': {
+      var dy=val('su-date'); if(dy && (dy<'2000-01-01'||dy>'2100-01-01')){ fieldErr('su-date','su-row','Revisa el año del partido.'); return; }
       var tm=val('su-time'), m=isBlankMatch(curMatchObj()) ? curMatchObj() : null; /* reutiliza el partido vacío si lo hay */
       if(!m){ m={id:uid(),events:[]}; state.matches.push(m); }
       m.rival=val('su-rival').trim().slice(0,40)||'Rival'; m.date=val('su-date')||todayISO();

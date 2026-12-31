@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Datapocket",
   "short_name": "Datapocket",
-  "description": "Registra saques, recepciones, ataques, bloqueos y defensas y mira las estadísticas de cada jugadora y del equipo.",
+  "description": "Estadísticas de vóley. Registra saques, recepciones, ataques, bloqueos y defensas y mira las estadísticas de cada jugadora y del equipo.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

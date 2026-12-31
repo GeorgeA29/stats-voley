@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://georgea29.github.io/stats-voley/sitemap.xml
