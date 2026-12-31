@@ -8,4 +8,4 @@ Funciona sin conexión y se puede instalar en el móvil:
 
 Los datos se guardan solo en el móvil de cada persona.
 
-Enlace de la app: https://georgea29.github.io/stats-voley/
+Enlace de la app: https://georgea29.github.io/datapocket/

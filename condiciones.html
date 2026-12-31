@@ -2,12 +2,19 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script>
+(function(){
+  var inst=navigator.standalone===true; try{ inst=inst||['standalone','fullscreen','minimal-ui'].some(function(m){return matchMedia('(display-mode: '+m+')').matches;}); }catch(e){}
+  if(!inst && navigator.onLine!==false) location.replace(location.pathname.replace('/stats-voley','/datapocket')+location.search+location.hash);
+})();
+</script>
+
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F2F5FA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0A1226" media="(prefers-color-scheme: dark)">
 <title>Condiciones de uso · Datapocket</title>
 <meta name="description" content="Las condiciones para usar Datapocket, la app gratuita de estadísticas de vóley.">
-<link rel="canonical" href="https://georgea29.github.io/stats-voley/condiciones.html">
+<link rel="canonical" href="https://georgea29.github.io/datapocket/condiciones.html">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <style>
 @font-face{font-family:'Barlow Condensed';font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-latin-800-normal.woff2) format('woff2');}
@@ -59,7 +66,7 @@ footer a{padding:11px 0;}
 <h2>Ley aplicable</h2>
 <p>Se aplica la ley española.</p>
 <h2>Contacto</h2>
-<p><!-- CONTACTO: cambiar por nombre y correo de quien lleva Datapocket -->Datapocket es un proyecto personal de <a href="https://github.com/GeorgeA29">GeorgeA29</a>. Para dudas o fallos, puedes <a href="https://github.com/GeorgeA29/stats-voley/issues">escribir en GitHub</a>. Es una página pública, así que no pongas ahí nombres ni datos de jugadoras o jugadores.</p>
+<p><!-- CONTACTO: cambiar por nombre y correo de quien lleva Datapocket -->Datapocket es un proyecto personal de <a href="https://github.com/GeorgeA29">GeorgeA29</a>. Para dudas o fallos, puedes <a href="https://github.com/GeorgeA29/datapocket/issues">escribir en GitHub</a>. Es una página pública, así que no pongas ahí nombres ni datos de jugadoras o jugadores.</p>
 <p>Consulta también la página de <a href="privacidad.html">privacidad</a>.</p>
 <footer><a href="index.html">Abrir Datapocket</a><a href="privacidad.html">Privacidad</a></footer>
 </main>
